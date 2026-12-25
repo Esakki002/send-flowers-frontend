@@ -5,7 +5,7 @@ import RoseIcon from '../icons/RoseIcon';
 import HeartIcon from '../icons/HeartIcon';
 
 const Hero: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   return (
     <section id="hero" className="hero-section">
       <div className="hero-content max-w-7xl mx-auto px-4 pt-24 pb-12 min-h-screen flex flex-col md:flex-row items-center justify-between">
@@ -29,8 +29,8 @@ const Hero: React.FC = () => {
               <RoseIcon className="w-4 h-4 text-[#fce7f3]" />
               <span>{t('hero.ctaSend')} • ₹99</span>
             </a>
-            <a href="#how-it-works" className="hero-secondary-cta py-3 px-6 rounded-xl font-medium">
-              {t('hero.ctaHow')}
+            <a href={i18n.language === "ta" ? "/ta/demo/rose" : "/demo/rose"} className="hero-secondary-cta py-3 px-6 rounded-xl font-medium">
+              {t('hero.ctaSample')}
             </a>
           </div>
 

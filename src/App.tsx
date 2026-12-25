@@ -6,6 +6,7 @@ import Home from './pages/Home';
 import { ThemeProvider } from './context/ThemeContext';
 
 const Receiver = lazy(() => import('./pages/Receiver'));
+const SampleRose = lazy(() => import('./pages/SampleRose'));
 
 // Helper component to sync URL language prefix with i18n
 const LanguageSync: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -33,6 +34,11 @@ const App: React.FC = () => {
                 <Route path="/" element={<Home />} />
                 <Route path="/en" element={<Home />} />
                 <Route path="/ta" element={<Home />} />
+
+                {/* Multi-segment sample routes cannot shadow a real single-segment card ID. */}
+                <Route path="/demo/rose" element={<SampleRose />} />
+                <Route path="/en/demo/rose" element={<SampleRose />} />
+                <Route path="/ta/demo/rose" element={<SampleRose />} />
 
                 {/* Receiver Pages (both legacy /c/:id and simple /:id, e.g. /sandal) */}
                 <Route path="/c/:id" element={<Receiver />} />

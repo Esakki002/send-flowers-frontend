@@ -287,7 +287,7 @@ const Compose: React.FC = () => {
             localStorage.setItem(`sf_card_audio_${result.cardId}`, audioData);
           } catch {}
         }
-        const properShareUrl = resolveProperShareUrl(result.shareUrl, result.cardId, data);
+        const properShareUrl = resolveProperShareUrl(result.shareUrl, result.cardId);
         setShareUrl(properShareUrl);
         setEmailResult(result.emailResult || null);
         window.dispatchEvent(new Event('order-completed'));
@@ -347,7 +347,7 @@ const Compose: React.FC = () => {
                 localStorage.setItem(`sf_card_audio_${result.cardId}`, audioData);
               } catch {}
             }
-            const properShareUrl = resolveProperShareUrl(result.shareUrl, result.cardId, data);
+            const properShareUrl = resolveProperShareUrl(result.shareUrl, result.cardId);
             setShareUrl(properShareUrl);
             setEmailResult(result.emailResult || null);
             window.dispatchEvent(new Event('order-completed'));
@@ -431,7 +431,7 @@ const Compose: React.FC = () => {
   };
 
   return (
-    <section id="create" className="compose-section py-12" aria-labelledby="compose-heading">
+    <section id="create" className="compose-section py-12 scroll-mt-20" aria-labelledby="compose-heading">
       <div className="max-w-6xl mx-auto px-4">
         <div className="text-center space-y-4 mb-8">
           <p className="text-sm uppercase text-[var(--accent)]">{t('navbar.sendRose')}</p>

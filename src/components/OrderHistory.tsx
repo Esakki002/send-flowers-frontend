@@ -48,11 +48,7 @@ const OrderHistory: React.FC = () => {
       const data: OrderItem[] = await res.json();
       const sanitized = (Array.isArray(data) ? data : []).map((order) => ({
         ...order,
-        share_url: resolveProperShareUrl(order.share_url, order.card_id, {
-          senderName: order.sender_name,
-          recipientName: order.recipient_name,
-          message: order.message,
-        }),
+        share_url: resolveProperShareUrl(order.share_url, order.card_id),
       }));
       setOrders(sanitized);
     } catch {
