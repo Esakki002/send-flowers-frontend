@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Hero from '../components/Hero';
 import HowItWorks from '../components/HowItWorks';
@@ -11,6 +12,16 @@ import FAQ from '../components/FAQ';
 import Footer from '../components/Footer';
 
 const Home: React.FC = () => {
+  const { hash } = useLocation();
+  // A direct link from the sample may load before React has rendered the target.
+  useEffect(() => {
+    if (!hash) return;
+    const target = document.getElementById(hash.slice(1));
+    if (!target) return;
+    const frame = requestAnimationFrame(() => target.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    return () => cancelAnimationFrame(frame);
+  }, [hash]);
+
   return (
     <div className="font-sans">
       <Navbar />
