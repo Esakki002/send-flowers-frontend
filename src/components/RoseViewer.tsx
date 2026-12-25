@@ -9,7 +9,7 @@ let cachedModelPromise: Promise<THREE.Group> | null = null;
 
 const getSharedMasterModel = (assetsBase: string, maxAnisotropy: number): Promise<THREE.Group> => {
   if (!cachedModelPromise) {
-    cachedModelPromise = new Promise((resolve) => {
+    cachedModelPromise = new Promise<THREE.Group>((resolve, reject) => {
       const draco = new DRACOLoader();
       draco.setDecoderPath('/draco/gltf/');
       const loader = new GLTFLoader();
@@ -38,21 +38,18 @@ const getSharedMasterModel = (assetsBase: string, maxAnisotropy: number): Promis
           const center = new THREE.Box3().setFromObject(model).getCenter(new THREE.Vector3());
           model.position.sub(center);
 
+          draco.dispose();
           resolve(model);
         },
         undefined,
         (err) => {
-          console.error('Error loading rose model:', err);
-          const fallbackGroup = new THREE.Group();
-          fallbackGroup.add(
-            new THREE.Mesh(
-              new THREE.SphereGeometry(0.5, 32, 32),
-              new THREE.MeshStandardMaterial({ color: 0xffc1b0 })
-            )
-          );
-          resolve(fallbackGroup);
+          draco.dispose();
+          reject(err);
         }
       );
+    }).catch((error) => {
+      cachedModelPromise = null; // A failed download must not poison future viewers.
+      throw error;
     });
   }
   return cachedModelPromise;
@@ -63,7 +60,7 @@ const getSharedMasterModel = (assetsBase: string, maxAnisotropy: number): Promis
  * Visual Quality: 100% full original fidelity (full-res textures, ACES tone mapping, antialiasing, RoomEnvironment).
  * Site Performance: Automatically pauses WebGL animation when off-screen to eliminate mobile scroll lag.
  */
-const RoseViewer: React.FC<{
+type RoseViewerProps = {
   className?: string;
   autoRotateSpeed?: number;
   loadingClassName?: string;
@@ -72,7 +69,36 @@ const RoseViewer: React.FC<{
   elevationDeg?: number;
   targetY?: number;
   initialTiltX?: number;
-}> = ({
+};
+
+const RoseFallback = () => (
+  <img
+    src="/models/rose-fallback.png"
+    alt="A rose"
+    className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+    draggable={false}
+  />
+);
+
+// Isolate unexpected Three.js/React lifecycle errors as well as known GPU failures.
+class RoseViewerBoundary extends React.Component<{ className?: string; children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div data-rose-state="fallback" className={`relative pointer-events-none select-none ${this.props.className || 'w-full h-full'}`}>
+        <RoseFallback />
+      </div>
+    );
+  }
+}
+
+const RoseViewer3D: React.FC<RoseViewerProps> = ({
   className = 'w-full h-full',
   autoRotateSpeed = 0.25,
   loadingClassName = 'bg-[var(--soft-pink)]',
@@ -83,11 +109,12 @@ const RoseViewer: React.FC<{
   initialTiltX = 0,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState<'loading' | '3d' | 'fallback'>('loading');
 
   useEffect(() => {
     if (!containerRef.current) return;
     const container = containerRef.current;
+    setStatus('loading');
 
     // ---------- Scene / camera / renderer ----------
     const scene = new THREE.Scene();
@@ -122,7 +149,15 @@ const RoseViewer: React.FC<{
     updateCameraDistance(initialWidth / initialHeight);
 
     // Full-quality renderer settings: pristine antialiasing, crisp pixel ratio
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    } catch {
+      // WebGL can be disabled, unavailable, or fail due to GPU limits.
+      // Keep the rest of the page (including the card and checkout) usable.
+      setStatus('fallback');
+      return;
+    }
     renderer.setSize(initialWidth, initialHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x231720, 0);
@@ -143,8 +178,22 @@ const RoseViewer: React.FC<{
     scene.add(key, rim, new THREE.AmbientLight(0xffffff, 0.4));
 
     // ---------- Environment (needed for PBR materials) ----------
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    let pmrem: THREE.PMREMGenerator | undefined;
+    let environment: THREE.WebGLRenderTarget | undefined;
+    const room = new RoomEnvironment();
+    try {
+      pmrem = new THREE.PMREMGenerator(renderer);
+      environment = pmrem.fromScene(room, 0.04);
+      scene.environment = environment.texture;
+    } catch {
+      pmrem?.dispose();
+      renderer.dispose();
+      renderer.domElement.remove();
+      setStatus('fallback');
+      return;
+    } finally {
+      room.dispose();
+    }
 
     // ---------- Pivot: the rose is centered inside it, the pivot spins ----------
     const pivot = new THREE.Group();
@@ -157,6 +206,27 @@ const RoseViewer: React.FC<{
     const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
 
     let isDisposed = false;
+    let hasModel = false;
+    let contextLost = false;
+    let renderFailed = false;
+
+    const failRendering = () => {
+      renderFailed = true;
+      stopAnimation();
+      renderer.domElement.style.visibility = 'hidden';
+      setStatus('fallback');
+    };
+
+    const renderFrame = () => {
+      if (isDisposed || contextLost || renderFailed) return false;
+      try {
+        renderer.render(scene, camera);
+        return true;
+      } catch {
+        failRendering();
+        return false;
+      }
+    };
 
     // Load full-quality model from cache
     getSharedMasterModel(assetsBase, maxAnisotropy).then((masterModel) => {
@@ -169,9 +239,11 @@ const RoseViewer: React.FC<{
       updateCameraDistance(camera.aspect);
 
       pivot.add(model);
-      setLoading(false);
-      // Immediately render at least one frame so it displays instantly on mobile
-      renderer.render(scene, camera);
+      hasModel = true;
+      // Only reveal the canvas once the actual flower is rendered.
+      if (renderFrame()) setStatus('3d');
+    }).catch(() => {
+      if (!isDisposed) failRendering();
     });
 
     // ---------- Interactive Drag Rotation ----------
@@ -212,7 +284,7 @@ const RoseViewer: React.FC<{
         );
 
         prevPointer = { x: e.clientX, y: e.clientY };
-        renderer.render(scene, camera);
+        renderFrame();
       };
 
       onPointerUp = (e: PointerEvent) => {
@@ -260,20 +332,20 @@ const RoseViewer: React.FC<{
         }
       }
 
-      renderer.render(scene, camera);
+      renderFrame();
     };
 
     const startAnimation = () => {
-      if (isRunning) return;
+      if (isRunning || isDisposed || contextLost || renderFailed) return;
       isRunning = true;
       clock.getDelta();
       render();
     };
 
-    const stopAnimation = () => {
+    function stopAnimation() {
       isRunning = false;
       if (raf) cancelAnimationFrame(raf);
-    };
+    }
 
     // Start animation immediately on mount so mobile doesn't wait on IO
     startAnimation();
@@ -308,10 +380,18 @@ const RoseViewer: React.FC<{
 
     const handleContextLost = (e: Event) => {
       e.preventDefault();
+      contextLost = true;
       stopAnimation();
+      renderer.domElement.style.visibility = 'hidden';
+      setStatus('fallback');
     };
     const handleContextRestored = () => {
-      startAnimation();
+      contextLost = false;
+      if (renderFrame()) {
+        renderer.domElement.style.visibility = '';
+        setStatus(hasModel ? '3d' : 'loading');
+        if (isIntersecting && !document.hidden) startAnimation();
+      }
     };
     renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
     renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored);
@@ -320,13 +400,13 @@ const RoseViewer: React.FC<{
     const ro = new ResizeObserver(() => {
       const w = container.clientWidth;
       const h = container.clientHeight;
-      if (!w || !h) return;
+      if (!w || !h || contextLost || renderFailed || isDisposed) return;
       renderer.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       updateCameraDistance(w / h);
       if (!isRunning) {
-        renderer.render(scene, camera);
+        renderFrame();
       }
     });
     ro.observe(container);
@@ -346,7 +426,8 @@ const RoseViewer: React.FC<{
         renderer.domElement.removeEventListener('pointerup', onPointerUp);
         renderer.domElement.removeEventListener('pointercancel', onPointerUp);
       }
-      pmrem.dispose();
+      environment?.dispose();
+      pmrem?.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
@@ -356,15 +437,29 @@ const RoseViewer: React.FC<{
 
   return (
     <div
-      className={`relative ${interactive ? 'pointer-events-auto cursor-grab active:cursor-grabbing' : 'pointer-events-none'} select-none ${className}`}
+      className={`relative ${interactive && status === '3d' ? 'pointer-events-auto cursor-grab active:cursor-grabbing' : 'pointer-events-none'} select-none ${className}`}
       ref={containerRef}
-      style={{ touchAction: interactive ? 'none' : 'pan-y' }}
+      data-rose-state={status}
+      style={{ touchAction: interactive && status === '3d' ? 'none' : 'pan-y' }}
     >
-      {loading && (
+      {status === 'loading' && (
         <div className={`absolute inset-0 flex items-center justify-center animate-pulse ${loadingClassName}`} />
+      )}
+      {status === 'fallback' && <RoseFallback />}
+      {interactive && status === '3d' && (
+        <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/50 backdrop-blur-md border border-rose-300/25 text-[11px] font-medium tracking-wide text-[#fceef2]/90 pointer-events-none select-none shadow-md">
+          <span>Drag to rotate 3D rose</span>
+          <span className="text-xs">↻</span>
+        </div>
       )}
     </div>
   );
 };
+
+const RoseViewer: React.FC<RoseViewerProps> = (props) => (
+  <RoseViewerBoundary className={props.className}>
+    <RoseViewer3D {...props} />
+  </RoseViewerBoundary>
+);
 
 export default RoseViewer;
