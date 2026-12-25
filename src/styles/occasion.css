@@ -1,0 +1,73 @@
+/* Shared static/SPA occasion page presentation, no external resources. */
+.occasion-shell {
+  --o-pink: #f8ede8;
+  --o-cream: #fffaf6;
+  --o-text: #402236;
+  --o-accent: #872244;
+  --o-muted: #725464;
+  --o-line: #e5d1d3;
+  --o-glow: #f5d2d9;
+  box-sizing: border-box; background: var(--o-pink); color: var(--o-text);
+  min-height: 100vh; font: 16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Noto Sans Tamil",sans-serif;
+}
+.occasion-shell *, .occasion-shell *::before, .occasion-shell *::after { box-sizing: border-box; }
+.occasion-shell a { text-decoration: none; color: inherit; }
+.occasion-shell a:focus-visible { outline: 3px solid var(--o-accent); outline-offset: 4px; }
+.occasion-christmas { --o-pink:#e8f1e8; --o-cream:#fffaf0; --o-text:#173f35; --o-accent:#a22038; --o-muted:#465f51; --o-line:#c9dcc9; --o-glow:#cfe2ce; }
+.occasion-birthday { --o-glow:#e4d3f5; }
+.occasion-anniversary { --o-glow:#f9ddaa; }
+.occasion-apology { --o-glow:#e2e2ef; }
+.occasion-nav { max-width:1120px; margin:auto; display:flex; align-items:center; justify-content:space-between; padding:18px 24px; gap:12px; border-bottom:1px solid var(--o-line); }
+.occasion-brand { font-weight:800; letter-spacing:-.03em; display:flex; align-items:center; gap:8px; font-size:20px; }
+.occasion-language { font-size:14px; font-weight:600; border:1px solid var(--o-line); border-radius:20px; padding:6px 14px; }
+.occasion-main { max-width:1120px; margin:auto; padding:20px 24px 60px; }
+.occasion-breadcrumb { position:static; display:flex; align-items:center; gap:10px; font-size:13px; color:var(--o-muted); padding:6px 0 22px; }
+.occasion-breadcrumb a { text-decoration: underline; text-underline-offset:3px; }
+.occasion-hero { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); align-items:center; gap:44px; padding:20px 0 40px; }
+.occasion-eyebrow { display:block; color:var(--o-accent); font-weight:700; font-size:13px; letter-spacing:.055em; margin:0 0 12px; }
+.occasion-hero h1 { font:700 clamp(32px,5vw,56px)/1.14 Georgia,"Noto Sans Tamil",serif; margin:0 0 22px; letter-spacing:-.025em; }
+.occasion-shell:lang(ta) h1 { line-height:1.45; font-size:clamp(26px,4.2vw,42px); letter-spacing:normal; font-family:inherit; }
+.occasion-hero p { font-size:clamp(16px,1.8vw,19px); margin:0 0 25px; }
+.occasion-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+.occasion-primary, .occasion-secondary { display:inline-flex; justify-content:center; align-items:center; gap:5px; text-align:center; border-radius:12px; font-weight:700; min-height:46px; font-size:14px; padding:10px 18px; }
+.occasion-shell .occasion-primary { color:white; background:var(--o-accent); border:1px solid var(--o-accent); box-shadow:0 7px 16px #56233822; }
+.occasion-shell .occasion-primary:hover { text-decoration:underline; text-underline-offset:3px; }
+.occasion-secondary { border:1px solid var(--o-line); background:var(--o-cream); }
+.occasion-hero small { color:var(--o-muted); display:block; margin-top:16px; font-size:12px; }
+.occasion-illustration { display:flex; justify-content:center; align-items:center; min-height:340px; border-radius:32px; background:radial-gradient(ellipse at 50% 45%,var(--o-glow),var(--o-cream) 80%); border:1px solid var(--o-line); }
+.occasion-art-inner { width:min(90%,340px); position:relative; aspect-ratio:1; display:grid; place-items:center; }
+.occasion-art-inner img { height:auto; width:100%; object-fit:contain; }
+.occasion-art-inner > span { display:grid; place-items:center; font-size:42px; position:absolute; bottom:5%; right:4%; border-radius:50%; background:var(--o-cream); width:84px; height:84px; border:1px solid var(--o-line); box-shadow:0 8px 20px #85334419; }
+.occasion-tips h2,.occasion-related h2 { font-size:clamp(22px,3vw,29px); line-height:1.35; letter-spacing:-.02em; margin:0 0 20px; font-weight:700; }
+.occasion-tips ol { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.occasion-tips li { background:var(--o-cream); border:1px solid var(--o-line); padding:20px; border-radius:18px; }
+.occasion-number { color:var(--o-muted); font-size:12px; letter-spacing:.15em; font-weight:700; }
+.occasion-tips h3 { font-size:17px; font-weight:700; margin:9px 0 6px; }
+.occasion-tips p { font-size:14px; margin:0; color:var(--o-muted); }
+.occasion-example { margin:45px 0 40px; border:1px solid var(--o-line); background:var(--o-cream); border-radius:24px; padding:28px; text-align:center; }
+.occasion-example blockquote { font:italic 500 clamp(19px,3vw,27px)/1.6 Georgia,"Noto Sans Tamil",serif; margin:8px 0 20px; overflow-wrap:anywhere; }
+.occasion-shell:lang(ta) blockquote { font-family:inherit; font-size:20px; }
+.occasion-related ul { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); list-style:none; padding:0; margin:0; gap:10px; }
+.occasion-related a { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; background:var(--o-cream); border:1px solid var(--o-line); border-radius:12px; padding:12px; font-size:13px; font-weight:600; min-height:46px; }
+.occasion-related a:hover { border-color:var(--o-accent); }
+.occasion-footer { text-align:center; border-top:1px solid var(--o-line); padding:25px 20px; font-size:13px; color:var(--o-muted); }
+.occasion-footer > a { font-weight:800; color:var(--o-text); }
+.occasion-footer p { margin:4px 0 0; }
+.occasion-footer .occasion-credit { font-size:11px; margin-top:12px; }
+.occasion-credit a { text-decoration:underline; }
+@media(max-width:760px) {
+  .occasion-main { padding:16px 18px 40px; }
+  .occasion-nav { padding:15px 18px; }
+  .occasion-hero { grid-template-columns:1fr; gap:22px; padding:5px 0 26px; }
+  .occasion-illustration { min-height:230px; max-height:310px; overflow:hidden; }
+  .occasion-art-inner { width:min(80%,280px); }
+  .occasion-art-inner > span { font-size:28px; width:60px; height:60px; }
+  .occasion-tips ol { grid-template-columns:1fr; }
+  .occasion-related ul { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .occasion-example { margin:26px 0; padding:20px 16px; }
+}
+@media(prefers-color-scheme:dark) {
+  .occasion-shell { --o-pink:#22131d; --o-cream:#341c29; --o-text:#fff3f6; --o-accent:#b32957; --o-muted:#f5d4df; --o-line:#623449; --o-glow:#6a2946; }
+  .occasion-shell.occasion-christmas { --o-pink:#132e27; --o-cream:#1e4132; --o-text:#fff8e7; --o-accent:#b72b43; --o-muted:#d5e9d9; --o-line:#486750; --o-glow:#376745; }
+  .occasion-eyebrow { color:var(--o-text); }
+}

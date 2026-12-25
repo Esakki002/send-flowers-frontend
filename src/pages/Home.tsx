@@ -11,6 +11,8 @@ import Compose from '../components/Compose';
 import OrderHistory from '../components/OrderHistory';
 import FAQ from '../components/FAQ';
 import Footer from '../components/Footer';
+import OccasionLinks from '../components/OccasionLinks';
+import ChristmasTheme from '../components/ChristmasTheme';
 
 const Home: React.FC = () => {
   const { hash } = useLocation();
@@ -28,9 +30,10 @@ const Home: React.FC = () => {
     <div className="font-sans">
       <Navbar />
       <main className="mt-16">
-        <Hero />
+        <ChristmasTheme><Hero /></ChristmasTheme>
         <HowItWorks />
         <Features />
+        <OccasionLinks />
         <ProductDemo />
         <Pricing />
         <Compose />

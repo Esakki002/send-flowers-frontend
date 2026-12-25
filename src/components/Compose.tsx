@@ -2,6 +2,8 @@ import { analyticsSource, track } from '../utils/analytics';
 import React, { useEffect, useState, useRef, ChangeEvent, FormEvent } from 'react';
 import RoseViewer from './RoseViewer';
 import OccasionTemplates from './OccasionTemplates';
+import GiftCustomization, { customizationCopy } from './GiftCustomization';
+import { GiftOptions, BACKGROUND_PREVIEWS, ROSE_SWATCHES, ROSE_COLOR_FILTERS, unlockDateToIso } from '../utils/giftOptions';
 import WhatsAppShare from './WhatsAppShare';
 import { useTranslation } from 'react-i18next';
 import { nanoid } from 'nanoid';
@@ -66,12 +68,21 @@ const Compose: React.FC = () => {
     senderName: '',
     recipientName: '',
     message: '',
-    language: 'en',
+    language: typeof window !== 'undefined' && window.location.pathname === '/ta' ? 'ta' : 'en',
     email: '',
     delivery: 'link',
     consent1: true,
     consent2: true,
   });
+  const [giftOptions, setGiftOptions] = useState<GiftOptions>(() => ({
+    color: 'red',
+    background: typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('occasion') === 'christmas' ? 'christmas' : 'romantic',
+    surprise: true,
+  }));
+  const [unlockEnabled, setUnlockEnabled] = useState(false);
+  const [unlockLocal, setUnlockLocal] = useState('');
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const giftCopy = customizationCopy[data.language];
   const [shareUrl, setShareUrl] = useState('');
   const [qrImage, setQrImage] = useState('');
   const [shareError, setShareError] = useState('');
@@ -340,6 +351,21 @@ const Compose: React.FC = () => {
       return;
     }
 
+    if (photoBusy) {
+      setPaymentError(giftCopy.busySubmit);
+      return;
+    }
+    let optionsForRequest: GiftOptions;
+    try {
+      optionsForRequest = {
+        ...giftOptions,
+        ...(unlockEnabled ? { unlockAt: unlockDateToIso(unlockLocal) } : {}),
+      };
+    } catch {
+      setPaymentError(giftCopy.invalidUnlock);
+      return;
+    }
+
     track('checkout');
     setIsProcessing(true);
     setPaymentError('');
@@ -366,7 +392,7 @@ const Compose: React.FC = () => {
         const res = await fetch(getApiUrl('/api/coupon/redeem'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...giftDetails, code: appliedCoupon, redemptionId: redemptionIdRef.current }),
+          body: JSON.stringify({ ...giftDetails, giftOptions: optionsForRequest, code: appliedCoupon, redemptionId: redemptionIdRef.current }),
         });
         const result = await res.json().catch(() => ({}));
         if (!res.ok) {
@@ -387,7 +413,7 @@ const Compose: React.FC = () => {
       const res = await fetch(getApiUrl('/api/payment/create-order'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...giftDetails, amount: 99 }),
+        body: JSON.stringify({ ...giftDetails, giftOptions: optionsForRequest, amount: 99 }),
       });
 
       if (!res.ok) {
@@ -647,6 +673,19 @@ const Compose: React.FC = () => {
                 </p>
               </div>
 
+              <GiftCustomization
+                value={giftOptions}
+                onChange={(next) => { setGiftOptions(next); setPaymentError(''); }}
+                language={data.language}
+                locked={unlockEnabled}
+                unlockLocal={unlockLocal}
+                onLockChange={(locked) => { setUnlockEnabled(locked); setPaymentError(''); }}
+                onUnlockChange={(value) => { setUnlockLocal(value); setPaymentError(''); }}
+                photoBusy={photoBusy}
+                onPhotoBusy={setPhotoBusy}
+                disabled={isProcessing || !!pendingPayment || checkoutUnconfirmed}
+              />
+
               {/* Optional Voice Note Recorder */}
               <div className="rounded-xl border border-[var(--secondary)]/25 dark:border-rose-300/30 bg-[rgba(255,250,246,0.65)] dark:bg-white/[0.08] p-3.5 space-y-2 backdrop-blur-sm">
                 <div className="flex items-center justify-between">
@@ -873,7 +912,7 @@ const Compose: React.FC = () => {
               {/* Send button */}
               <button
                 type="submit"
-                disabled={isProcessing || isApplyingCoupon || !!pendingPayment || checkoutUnconfirmed}
+                disabled={isProcessing || isApplyingCoupon || photoBusy || !!pendingPayment || checkoutUnconfirmed}
                 className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#831843] to-[#be123c] dark:from-[#e0597d] dark:to-[#a0325d] hover:brightness-110 text-white disabled:opacity-50 disabled:cursor-not-allowed transition font-semibold shadow-lg shadow-rose-950/20 dark:shadow-rose-950/40"
               >
                 <span className="flex items-center justify-center space-x-2">
@@ -897,16 +936,27 @@ const Compose: React.FC = () => {
           </div>
 
           <div className="glass-panel flex min-w-0 flex-col items-center gap-4 p-5 md:sticky md:top-24 md:p-6">
-            <h3 className="text-xl font-semibold text-[var(--primary)]">Live preview</h3>
+            <h3 className="text-xl font-semibold text-[var(--primary)]">{giftCopy.livePreview}</h3>
             <div
               ref={previewContainerRef}
-              className="glass-preview aspect-square w-full max-w-md overflow-hidden rounded-2xl"
+              className="glass-preview relative aspect-square w-full max-w-md overflow-hidden rounded-2xl"
+              style={{ background: BACKGROUND_PREVIEWS[giftOptions.background] }}
             >
+              {giftOptions.background === 'christmas' && <div aria-hidden="true" className="absolute z-10 inset-0 pointer-events-none text-amber-100">
+                <span className="absolute top-4 left-5 text-xl">✦</span><span className="absolute right-5 top-8 text-2xl">❄</span><span className="absolute bottom-8 left-7 text-2xl">❄</span><span className="absolute right-7 bottom-6 text-xl">✦</span>
+              </div>}
               {show3DPreview ? (
-                <RoseViewer className="h-full w-full" cameraDistanceMultiplier={1.05} elevationDeg={14} />
+                <div className="relative h-full w-full" style={{ filter: ROSE_COLOR_FILTERS[giftOptions.color] }}>
+                  <RoseViewer className="h-full w-full" cameraDistanceMultiplier={1.05} elevationDeg={14} />
+                </div>
               ) : (
-                <div className="h-full w-full bg-[var(--soft-pink)] animate-pulse" />
+                <div className="h-full w-full animate-pulse" />
               )}
+            </div>
+            <div className="flex flex-wrap justify-center gap-2 text-xs text-[var(--muted)]">
+              <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-full border border-black/10" style={{ backgroundColor: ROSE_SWATCHES[giftOptions.color] }} />{giftCopy[giftOptions.color]}</span>
+              {giftOptions.surprise && <span>· {giftCopy.surprisePreview}</span>}
+              {unlockEnabled && <span>· {giftCopy.lockedPreview}</span>}
             </div>
             <div className="glass-card w-full max-w-md rounded-xl p-4 text-left">
               <div className="mb-2 flex items-center gap-2">
@@ -927,6 +977,7 @@ const Compose: React.FC = () => {
                   — {data.senderName || 'You'}
                 </span>
               </div>
+              {giftOptions.photoData && <img src={giftOptions.photoData} alt={giftCopy.photoAlt} className="mt-3 w-full max-h-60 object-contain rounded-lg" />}
               {audioData && (
                 <div className="mt-4 pt-1">
                   <VoicePlayer audioSrc={audioData} />
@@ -1081,6 +1132,9 @@ const Compose: React.FC = () => {
             )}
 
             <WhatsAppShare shareUrl={shareUrl} language={data.language} />
+            <p className="text-xs leading-relaxed text-[var(--muted)]">
+              {data.language === 'ta' ? 'பரிசு இணைப்பைச் சேமித்து நீங்கள் விரும்பும் நபருடன் மட்டுமே பகிருங்கள். இணைப்பைக் கொண்ட எவரும் அட்டை திறந்த பிறகு பார்க்கலாம். அனுப்பிய பரிசுகளை மீண்டும் பெற இந்தச் சாதனத்தை வைத்திருங்கள்.' : 'Save this exact gift link and share it only with your intended recipient. Anyone with the link can view the card after any scheduled unlock. Keep this device to find your sent gifts again.'}
+            </p>
 
             {shareError && <p role="status" className="text-sm text-[var(--primary)] font-medium">{shareError}</p>}
 

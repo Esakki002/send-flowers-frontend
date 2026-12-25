@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="210" viewBox="0 0 560 210" fill="none">
+  <defs>
+    <linearGradient id="tree" x1="30" y1="10" x2="150" y2="172" gradientUnits="userSpaceOnUse"><stop stop-color="#41785f"/><stop offset="1" stop-color="#215145"/></linearGradient>
+    <linearGradient id="santa" x1="450" y1="70" x2="520" y2="168" gradientUnits="userSpaceOnUse"><stop stop-color="#e45b61"/><stop offset="1" stop-color="#9e2541"/></linearGradient>
+  </defs>
+  <ellipse cx="280" cy="189" rx="278" ry="16" fill="#e5f2e8" opacity=".85"/>
+  <!-- evergreen -->
+  <path d="M84 159h19v28H84z" fill="#795044"/>
+  <path d="M94 10 28 137H54L10 172q83 18 167 0l-46-35h27L94 10Z" fill="url(#tree)"/>
+  <path d="m94 9 56 98-37-4 18 26c-22-7-46-7-72 0l18-26-39 6L94 9Z" fill="#65947b"/>
+  <path d="m94 0 4 10 11 1-8 7 2 11-9-5-10 5 2-11-8-7 12-1 4-10Z" fill="#f8d689"/>
+  <path d="M53 104q43 28 86 8M40 149q52 26 116 7" stroke="#f9e4a5" stroke-width="2.7" stroke-linecap="round" stroke-dasharray="4 9"/>
+  <g fill="#d94b5a"><circle cx="68" cy="76" r="6"/><circle cx="107" cy="118" r="6"/><circle cx="55" cy="143" r="5"/></g>
+  <g fill="#f7dfac"><circle cx="96" cy="61" r="4"/><circle cx="112" cy="87" r="5"/><circle cx="137" cy="148" r="5"/></g>
+  <!-- gifts -->
+  <rect x="142" y="147" width="54" height="42" rx="5" fill="#b8304a"/><path d="M165 147h8v42h-8z" fill="#f9daa0"/><rect x="138" y="143" width="62" height="11" rx="3" fill="#d95361"/><path d="M165 143h8v11h-8z" fill="#f9daa0"/>
+  <path d="M169 143c-20 0-21-20-8-14 7 3 8 14 8 14Zm0 0c20 0 21-20 8-14-7 3-8 14-8 14Z" stroke="#eec574" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="197" y="163" width="41" height="25" rx="3" fill="#3e7660"/><rect x="193" y="158" width="49" height="8" rx="2" fill="#68997c"/><path d="M215 158h7v30h-7z" fill="#f9d89e"/>
+  <!-- snowbank and snow stars -->
+  <g fill="#fffaf1"><circle cx="224" cy="95" r="3"/><circle cx="350" cy="131" r="4"/><circle cx="337" cy="54" r="3"/><circle cx="198" cy="37" r="4"/></g>
+  <path d="M250 144v21m-10-10 20 0m-17-7 14 14m0-14-14 14M377 26v22m-11-11h22m-19-8 16 16m0-16-16 16" stroke="#f4d89d" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Santa, drawn in a simple rounded storybook style -->
+  <ellipse cx="468" cy="182" rx="62" ry="8" fill="#c1d6c7"/>
+  <path d="M430 160h25v25h-29q-7-2-2-10l6-15Zm31 0h25l10 16q5 9-3 9h-32v-25Z" fill="#3e3037"/>
+  <path d="M416 130q13-39 49-40 41 0 55 41l5 39q-55 20-114 0l5-40Z" fill="url(#santa)"/>
+  <path d="M409 149q53 16 118 0l1 13q-61 18-120 0l1-13Z" fill="#fff2df"/>
+  <path d="M411 138q56 10 115 0l1 12q-59 12-117 0l1-12Z" fill="#412e38"/>
+  <rect x="457" y="140" width="19" height="13" rx="2" fill="#f7ce81"/><rect x="462" y="143" width="9" height="6" rx="1" fill="#412e38"/>
+  <path d="M437 103q-13-10-20 5l-15 20q-6 9 2 16l9 5 29-28m51-15q11-7 20 4l21 20q6 8-1 14l-8 7-34-28" fill="url(#santa)"/>
+  <path d="m403 130 13 9-5 9-13-8q-7-5-1-10l6 0Zm125 7 9-11 6 7q5 7-3 13l-9 5-7-8 4-6Z" fill="#fff2df"/>
+  <circle cx="466" cy="75" r="35" fill="#efba9d"/>
+  <path d="M432 74q-8 25 5 43 30 28 61-2 12-18 1-41-5 13-18 12-9 12-15 12t-15-12q-14 1-19-12Z" fill="#fff4df"/>
+  <path d="M429 60q-3-25 19-39 27-16 48 6l8 14-20-5 1 19-56 5Z" fill="url(#santa)"/>
+  <circle cx="501" cy="38" r="10" fill="#fff4df"/>
+  <path d="M427 53q33-8 66 0l5 8q2 7-5 9-32-7-65 0-8-1-7-8l6-9Z" fill="#fff4df"/>
+  <circle cx="454" cy="74" r="3" fill="#47323a"/><circle cx="478" cy="74" r="3" fill="#47323a"/>
+  <circle cx="466" cy="82" r="5" fill="#ce826f"/>
+  <path d="M465 95q-12 3-16-6c8-4 13-5 17 0 5-5 10-4 17 0q-4 9-18 6Z" fill="#fffaf0"/>
+  <path d="M454 104q12 8 23 0" stroke="#8d4f50" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="445" cy="84" r="4" fill="#e49b8c"/><circle cx="487" cy="84" r="4" fill="#e49b8c"/>
+  <!-- gift beside Santa -->
+  <rect x="360" y="158" width="51" height="30" rx="4" fill="#c19b52"/><rect x="356" y="151" width="59" height="12" rx="3" fill="#e1ba72"/>
+  <path d="M381 151h8v37h-8z" fill="#fff1d3"/>
+  <path d="M385 151c-21 0-22-13-11-12l11 12 11-12c11-1 10 12-11 12Z" stroke="#fff1d3" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

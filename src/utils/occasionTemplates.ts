@@ -1,5 +1,5 @@
 export type GiftLanguage = 'en' | 'ta';
-export type Occasion = 'birthday' | 'anniversary' | 'apology' | 'longDistance' | 'justBecause';
+export type Occasion = 'birthday' | 'anniversary' | 'apology' | 'longDistance' | 'justBecause' | 'valentine' | 'christmas';
 
 type OccasionTemplate = {
   icon: string;
@@ -8,6 +8,22 @@ type OccasionTemplate = {
 };
 
 export const occasionTemplates: Record<Occasion, OccasionTemplate> = {
+  valentine: {
+    icon: '💌',
+    label: { en: 'Valentine’s Day', ta: 'காதலர் தினம்' },
+    message: {
+      en: 'Happy Valentine’s Day! Every day with you is a reason to celebrate. Thank you for filling my world with warmth and love. This rose is for you.',
+      ta: 'இனிய காதலர் தின வாழ்த்துகள்! உன்னோடு இருக்கும் ஒவ்வொரு நாளும் ஒரு கொண்டாட்டம். என் உலகை அன்பால் நிரப்பியதற்கு நன்றி. இந்த ரோஜா உனக்காக.',
+    },
+  },
+  christmas: {
+    icon: '🎄',
+    label: { en: 'Christmas', ta: 'கிறிஸ்துமஸ்' },
+    message: {
+      en: 'Merry Christmas! May your home be filled with warmth, your heart with joy, and the days ahead with beautiful memories. Sending you a rose with love.',
+      ta: 'இனிய கிறிஸ்துமஸ் வாழ்த்துகள்! உன் இல்லம் அன்பாலும் இதயம் மகிழ்ச்சியாலும், வரும் நாட்கள் இனிய நினைவுகளாலும் நிறைந்திருக்கட்டும். அன்புடன் இந்த ரோஜா.',
+    },
+  },
   birthday: {
     icon: '🎂',
     label: { en: 'Birthday', ta: 'பிறந்தநாள்' },

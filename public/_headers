@@ -1,0 +1,10 @@
+# Do not index the current random or legacy prefixed gift links. 
+# The static shell also adds a noindex meta for legacy single-segment routes.
+/rose-*
+  X-Robots-Tag: noindex, nofollow, nosnippet
+/c/*
+  X-Robots-Tag: noindex, nofollow, nosnippet
+/en/c/*
+  X-Robots-Tag: noindex, nofollow, nosnippet
+/ta/c/*
+  X-Robots-Tag: noindex, nofollow, nosnippet
