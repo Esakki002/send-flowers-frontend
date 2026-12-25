@@ -1,3 +1,4 @@
+import { track } from '../utils/analytics';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import RoseViewer from '../components/RoseViewer';
@@ -29,7 +30,7 @@ const Hero: React.FC = () => {
               <RoseIcon className="w-4 h-4 text-[#fce7f3]" />
               <span>{t('hero.ctaSend')} • ₹99</span>
             </a>
-            <a href={i18n.language === "ta" ? "/ta/demo/rose" : "/demo/rose"} className="hero-secondary-cta py-3 px-6 rounded-xl font-medium">
+            <a onClick={() => track('demo')} href={i18n.language === "ta" ? "/ta/demo/rose" : "/demo/rose"} className="hero-secondary-cta py-3 px-6 rounded-xl font-medium">
               {t('hero.ctaSample')}
             </a>
           </div>

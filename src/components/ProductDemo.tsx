@@ -1,5 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { track } from '../utils/analytics';
 import HeartIcon from '../icons/HeartIcon';
 
 const ProductDemo: React.FC = () => {
@@ -17,6 +18,7 @@ const ProductDemo: React.FC = () => {
         <div className="mt-8 grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] items-center gap-7 lg:gap-10">
           <figure className="rounded-2xl overflow-hidden border border-[var(--secondary)]/25 bg-[#251722] shadow-[0_18px_42px_rgba(74,18,43,0.15)]">
             <video
+              onPlay={() => track('demo')}
               controls
               playsInline
               preload="none"
@@ -38,7 +40,7 @@ const ProductDemo: React.FC = () => {
             <h3 className="text-2xl font-serif font-bold text-[var(--primary)]">{t('demo.tryTitle')}</h3>
             <p className="text-[var(--text)] leading-relaxed">{t('demo.tryDescription')}</p>
             <div className="flex flex-col sm:flex-row lg:flex-col gap-3 pt-1">
-              <a href={tamil ? '/ta/demo/rose' : '/demo/rose'} className="hero-secondary-cta px-5 py-3 rounded-xl font-semibold text-sm text-center justify-center">{t('hero.ctaSample')}</a>
+              <a onClick={() => track('demo')} href={tamil ? '/ta/demo/rose' : '/demo/rose'} className="hero-secondary-cta px-5 py-3 rounded-xl font-semibold text-sm text-center justify-center">{t('hero.ctaSample')}</a>
               <a href="#create" className="hero-primary-cta px-5 py-3 rounded-xl font-semibold text-sm text-center justify-center">{t('hero.ctaSend')} • ₹99</a>
             </div>
           </div>

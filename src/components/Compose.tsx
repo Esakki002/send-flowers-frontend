@@ -1,5 +1,8 @@
+import { analyticsSource, track } from '../utils/analytics';
 import React, { useEffect, useState, useRef, ChangeEvent, FormEvent } from 'react';
 import RoseViewer from './RoseViewer';
+import OccasionTemplates from './OccasionTemplates';
+import WhatsAppShare from './WhatsAppShare';
 import { useTranslation } from 'react-i18next';
 import { nanoid } from 'nanoid';
 import * as QRCode from 'qrcode';
@@ -263,6 +266,7 @@ const Compose: React.FC = () => {
       setCheckoutUnconfirmed(false);
       retryCallback.current = null;
     }
+    track(wasCoupon ? 'free_observed' : 'paid_observed');
     setRedeemedCoupon(wasCoupon);
     setShareUrl(properShareUrl);
     setEmailResult(result.emailResult || null);
@@ -336,6 +340,7 @@ const Compose: React.FC = () => {
       return;
     }
 
+    track('checkout');
     setIsProcessing(true);
     setPaymentError('');
     setShareError('');
@@ -343,6 +348,7 @@ const Compose: React.FC = () => {
     try {
       const frontendOrigin = typeof window !== 'undefined' ? window.location.origin : '';
       const giftDetails = {
+        analyticsSource: analyticsSource(),
         senderName: data.senderName,
         recipientName: data.recipientName,
         message: data.message,
@@ -594,6 +600,36 @@ const Compose: React.FC = () => {
                 </div>
               </div>
 
+              {/* Language toggle pills */}
+              <div className="flex space-x-2">
+                <button
+                  type="button"
+                  onClick={() => setData((p) => ({ ...p, language: 'en' }))}
+                  className={`glass-choice flex-1 py-2 rounded-md ${data.language === 'en' ? 'glass-toggle-selected text-[var(--background)]' : 'text-[var(--primary)]'}`}
+                >
+                  English
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setData((p) => ({ ...p, language: 'ta' }))}
+                  className={`glass-choice flex-1 py-2 rounded-md ${data.language === 'ta' ? 'glass-toggle-selected text-[var(--background)]' : 'text-[var(--primary)]'}`}
+                >
+                  தமிழ்
+                </button>
+              </div>
+
+              <OccasionTemplates
+                language={data.language}
+                message={data.message}
+                onUse={(message) => {
+                  setData((previous) => ({ ...previous, message }));
+                  setShareUrl('');
+                  setQrImage('');
+                  setShareError('');
+                  setPaymentError('');
+                }}
+              />
+
               {/* Message textarea */}
               <div>
                 <label className="block text-[var(--muted)] text-sm mb-1">Your message *</label>
@@ -692,24 +728,6 @@ const Compose: React.FC = () => {
                     label="YOUR VOICE NOTE"
                   />
                 )}
-              </div>
-
-              {/* Language toggle pills */}
-              <div className="flex space-x-2">
-                <button
-                  type="button"
-                  onClick={() => setData((p) => ({ ...p, language: 'en' }))}
-                  className={`glass-choice flex-1 py-2 rounded-md ${data.language === 'en' ? 'glass-toggle-selected text-[var(--background)]' : 'text-[var(--primary)]'}`}
-                >
-                  English
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setData((p) => ({ ...p, language: 'ta' }))}
-                  className={`glass-choice flex-1 py-2 rounded-md ${data.language === 'ta' ? 'glass-toggle-selected text-[var(--background)]' : 'text-[var(--primary)]'}`}
-                >
-                  தமிழ்
-                </button>
               </div>
 
               {/* Email field */}
@@ -1061,6 +1079,8 @@ const Compose: React.FC = () => {
                 </div>
               </div>
             )}
+
+            <WhatsAppShare shareUrl={shareUrl} language={data.language} />
 
             {shareError && <p role="status" className="text-sm text-[var(--primary)] font-medium">{shareError}</p>}
 
