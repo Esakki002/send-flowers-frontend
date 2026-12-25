@@ -64,5 +64,15 @@
     "success": "Your free rose is ready!",
     "creationFailed": "Could not create the rose. Please try again.",
     "historyFree": "Free · ₹0"
+  },
+  "payment": {
+    "pending": "Your previous payment may still be processing. Check its status before paying again.",
+    "checking": "Checking payment…",
+    "retry": "Check existing payment",
+    "startNew": "Start a new rose instead",
+    "confirmNew": "Only start a new rose if you are sure your earlier payment was not charged. Continue?",
+    "recovered": "Your rose has been created!",
+    "emailUnconfirmed": "Email delivery is not confirmed yet. Your rose is ready; you can share the link directly.",
+    "emailSent": "Email sent."
   }
 }
