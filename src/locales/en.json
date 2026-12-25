@@ -34,5 +34,16 @@
     "message": "A little reminder that you make ordinary days feel special. Thank you for being you.",
     "description": "This is a fictional example of what your recipient will see. Make it yours with your own message and an optional voice note.",
     "create": "Create your own rose"
+  },
+  "demo": {
+    "eyebrow": "SEE IT IN ACTION",
+    "title": "A rose, from your words to their screen",
+    "subtitle": "Watch the real SendFlowers experience, and see exactly what your recipient gets.",
+    "videoLabel": "SendFlowers product demonstration",
+    "videoFallback": "Your browser does not support this video. You can open the free sample instead.",
+    "caption": "Product walkthrough using fictional names and a sample message. No purchase was made.",
+    "freeBadge": "Free interactive preview",
+    "tryTitle": "Try the recipient experience yourself",
+    "tryDescription": "Open a sample rose for free, then create a personalized rose with your own message or voice note."
   }
 }
