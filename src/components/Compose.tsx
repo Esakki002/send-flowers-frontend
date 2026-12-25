@@ -26,6 +26,13 @@ interface FormData {
   consent2: boolean;
 }
 
+interface RoseResult {
+  success: boolean;
+  cardId?: string;
+  shareUrl?: string;
+  emailResult?: EmailResult | null;
+}
+
 interface EmailResult {
   success: boolean;
   status?: string;
@@ -68,6 +75,13 @@ const Compose: React.FC = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentError, setPaymentError] = useState('');
   const [emailResult, setEmailResult] = useState<EmailResult | null>(null);
+  const [couponCode, setCouponCode] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState('');
+  const [couponError, setCouponError] = useState('');
+  const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
+  const [redeemedCoupon, setRedeemedCoupon] = useState(false);
+  const redemptionIdRef = useRef(nanoid(24));
+  const freeRose = Boolean(appliedCoupon);
 
   // Voice recording state
   const [audioData, setAudioData] = useState<string | null>(null);
@@ -193,9 +207,64 @@ const Compose: React.FC = () => {
     data.consent2
   );
 
+  const applyCoupon = async () => {
+    const code = couponCode.trim();
+    if (!code || isApplyingCoupon || isProcessing) return;
+    setIsApplyingCoupon(true);
+    setAppliedCoupon('');
+    setCouponError('');
+    setPaymentError('');
+    try {
+      const res = await fetch(getApiUrl('/api/coupon/validate'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok || result.valid !== true || result.priceInr !== 0) {
+        throw new Error(t('coupon.invalid'));
+      }
+      setAppliedCoupon(code);
+    } catch (error) {
+      setCouponError(error instanceof Error ? error.message : t('coupon.invalid'));
+    } finally {
+      setIsApplyingCoupon(false);
+    }
+  };
+
+  const removeCoupon = () => {
+    setCouponCode('');
+    setAppliedCoupon('');
+    setCouponError('');
+    setPaymentError('');
+  };
+
+  const finishRose = (result: RoseResult, wasCoupon = false) => {
+    const properShareUrl = resolveProperShareUrl(result.shareUrl, result.cardId);
+    if (result.success !== true || !properShareUrl) {
+      throw new Error(t('coupon.creationFailed'));
+    }
+    if (result.cardId && audioData) {
+      try {
+        sessionStorage.setItem(`sf_card_audio_${result.cardId}`, audioData);
+        localStorage.setItem(`sf_card_audio_${result.cardId}`, audioData);
+      } catch {}
+    }
+    setRedeemedCoupon(wasCoupon);
+    setShareUrl(properShareUrl);
+    setEmailResult(result.emailResult || null);
+    window.dispatchEvent(new Event('order-completed'));
+    setIsShareModalOpen(true);
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (isProcessing) return;
+    if (isProcessing || isApplyingCoupon) return;
+    // Never silently fall back to a paid checkout if the customer entered a code.
+    if (couponCode.trim() && !appliedCoupon) {
+      setCouponError(t('coupon.applyFirst'));
+      return;
+    }
 
     if (!isValid) {
       if (!data.senderName.trim()) {
@@ -218,24 +287,46 @@ const Compose: React.FC = () => {
 
     try {
       const frontendOrigin = typeof window !== 'undefined' ? window.location.origin : '';
+      const giftDetails = {
+        senderName: data.senderName,
+        recipientName: data.recipientName,
+        message: data.message,
+        language: data.language,
+        email: data.email,
+        delivery: data.delivery,
+        deviceId: getDeviceId(),
+        audioData: audioData || undefined,
+        frontendUrl: frontendOrigin,
+        origin: frontendOrigin,
+      };
+      if (appliedCoupon) {
+        // A validated coupon still has to be redeemed by the server. Never
+        // simulate a payment or call Razorpay for a zero-total rose.
+        const res = await fetch(getApiUrl('/api/coupon/redeem'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...giftDetails, code: appliedCoupon, redemptionId: redemptionIdRef.current }),
+        });
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (res.status === 400 || res.status === 403) {
+            setAppliedCoupon('');
+            setCouponError(typeof result.detail === 'string' ? result.detail : t('coupon.invalid'));
+          }
+          throw new Error(typeof result.detail === 'string' ? result.detail : t('coupon.creationFailed'));
+        }
+        finishRose(result, true);
+        redemptionIdRef.current = nanoid(24);
+        setIsProcessing(false);
+        return;
+      }
+
       console.log('Sending order request to backend...');
       // 1. Create order on FastAPI backend
       const res = await fetch(getApiUrl('/api/payment/create-order'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          senderName: data.senderName,
-          recipientName: data.recipientName,
-          message: data.message,
-          language: data.language,
-          email: data.email,
-          delivery: data.delivery,
-          amount: 99,
-          deviceId: getDeviceId(),
-          audioData: audioData || undefined,
-          frontendUrl: frontendOrigin,
-          origin: frontendOrigin,
-        }),
+        body: JSON.stringify({ ...giftDetails, amount: 99 }),
       });
 
       if (!res.ok) {
@@ -246,13 +337,7 @@ const Compose: React.FC = () => {
       const orderData = await res.json();
       console.log('Order created on backend:', orderData);
 
-      // 2. Ensure Razorpay SDK script is loaded
-      const scriptReady = await loadRazorpayScript();
-      if (!scriptReady) {
-        throw new Error('Could not load Razorpay SDK. Please check your internet connection or adblocker.');
-      }
-
-      // 3. Check if we are in mock mode (placeholder Razorpay keys)
+      // 2. Check if we are in mock mode (placeholder Razorpay keys)
       if (orderData.isMock) {
         console.warn('Running mock payment verification...');
         const verifyRes = await fetch(getApiUrl('/api/payment/verify-payment'), {
@@ -281,22 +366,17 @@ const Compose: React.FC = () => {
         }
 
         const result = await verifyRes.json();
-        if (result.cardId && audioData) {
-          try {
-            sessionStorage.setItem(`sf_card_audio_${result.cardId}`, audioData);
-            localStorage.setItem(`sf_card_audio_${result.cardId}`, audioData);
-          } catch {}
-        }
-        const properShareUrl = resolveProperShareUrl(result.shareUrl, result.cardId);
-        setShareUrl(properShareUrl);
-        setEmailResult(result.emailResult || null);
-        window.dispatchEvent(new Event('order-completed'));
-        setIsShareModalOpen(true);
+        finishRose(result);
         setIsProcessing(false);
         return;
       }
 
-      // 4. Real Razorpay Checkout popup
+      // 3. Real Razorpay Checkout popup; load the SDK lazily only when needed.
+      const scriptReady = await loadRazorpayScript();
+      if (!scriptReady) {
+        throw new Error('Could not load Razorpay SDK. Please check your internet connection or adblocker.');
+      }
+
       const options: RazorpayOptions = {
         key: orderData.keyId,
         amount: orderData.amount,
@@ -340,18 +420,7 @@ const Compose: React.FC = () => {
             }
 
             const result = await verifyRes.json();
-            console.log('Payment verified successfully:', result);
-            if (result.cardId && audioData) {
-              try {
-                sessionStorage.setItem(`sf_card_audio_${result.cardId}`, audioData);
-                localStorage.setItem(`sf_card_audio_${result.cardId}`, audioData);
-              } catch {}
-            }
-            const properShareUrl = resolveProperShareUrl(result.shareUrl, result.cardId);
-            setShareUrl(properShareUrl);
-            setEmailResult(result.emailResult || null);
-            window.dispatchEvent(new Event('order-completed'));
-            setIsShareModalOpen(true);
+            finishRose(result);
           } catch (err: any) {
             console.error('Payment verification failed:', err);
             setPaymentError(err.message || 'Error verifying payment.');
@@ -635,6 +704,51 @@ const Compose: React.FC = () => {
                 </button>
               </div>
 
+              {/* Coupon and transparent checkout total */}
+              <div className="rounded-xl border border-[var(--secondary)]/25 p-4 space-y-3">
+                <label htmlFor="rose-coupon" className="block text-sm font-semibold text-[var(--primary)]">{t('coupon.label')}</label>
+                <div className="flex gap-2">
+                  <input
+                    id="rose-coupon"
+                    type="text"
+                    name="couponCode"
+                    autoComplete="off"
+                    autoCapitalize="characters"
+                    maxLength={80}
+                    placeholder={t('coupon.placeholder')}
+                    value={couponCode}
+                    disabled={isApplyingCoupon || isProcessing}
+                    onChange={(event) => {
+                      setCouponCode(event.target.value);
+                      setAppliedCoupon('');
+                      setCouponError('');
+                      setPaymentError('');
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') {
+                        event.preventDefault();
+                        void applyCoupon();
+                      }
+                    }}
+                    className="glass-control min-w-0 flex-1 rounded-md p-2.5 text-sm text-[var(--text)]"
+                    aria-describedby={couponError ? 'coupon-error' : undefined}
+                  />
+                  <button type="button" onClick={freeRose ? removeCoupon : applyCoupon} disabled={isApplyingCoupon || isProcessing || !couponCode.trim()} className="rounded-lg border border-[var(--secondary)]/35 px-3 text-sm font-semibold text-[var(--primary)] hover:bg-[var(--soft-pink)] disabled:opacity-50">
+                    {isApplyingCoupon ? t('coupon.applying') : freeRose ? t('coupon.remove') : t('coupon.apply')}
+                  </button>
+                </div>
+                {couponError && <p id="coupon-error" role="alert" className="text-sm font-medium text-rose-700 dark:text-rose-300">{couponError}</p>}
+                {!freeRose && couponCode.trim() && !isApplyingCoupon && (
+                  <button type="button" onClick={removeCoupon} disabled={isProcessing} className="text-xs text-[var(--muted)] underline underline-offset-2">{t('coupon.remove')}</button>
+                )}
+                {freeRose && <p role="status" className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">✓ {t('coupon.applied')}</p>}
+                <div className="space-y-1.5 border-t border-[var(--secondary)]/15 pt-3 text-sm text-[var(--text)]">
+                  <div className="flex justify-between"><span>{t('coupon.rosePrice')}</span><span>₹99</span></div>
+                  {freeRose && <div className="flex justify-between text-emerald-700 dark:text-emerald-300"><span>{t('coupon.discount')}</span><span>−₹99</span></div>}
+                  <div className="flex justify-between text-base font-bold text-[var(--primary)]"><span>{t('coupon.total')}</span><span>₹{freeRose ? 0 : 99}</span></div>
+                </div>
+              </div>
+
               {/* Consents */}
               <div className="space-y-2">
                 <label className="flex items-start space-x-2">
@@ -675,7 +789,7 @@ const Compose: React.FC = () => {
               {/* Send button */}
               <button
                 type="submit"
-                disabled={isProcessing}
+                disabled={isProcessing || isApplyingCoupon}
                 className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#831843] to-[#be123c] dark:from-[#e0597d] dark:to-[#a0325d] hover:brightness-110 text-white disabled:opacity-50 disabled:cursor-not-allowed transition font-semibold shadow-lg shadow-rose-950/20 dark:shadow-rose-950/40"
               >
                 <span className="flex items-center justify-center space-x-2">
@@ -685,12 +799,12 @@ const Compose: React.FC = () => {
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                       </svg>
-                      <span>Processing Payment & Rose...</span>
+                      <span>{freeRose ? t('coupon.processing') : 'Processing Payment & Rose...'}</span>
                     </>
                   ) : (
                     <>
                       <SendIcon className="w-4 h-4" />
-                      <span>{t('hero.ctaSend')} • ₹99</span>
+                      <span>{freeRose ? t('coupon.sendFree') : `${t('hero.ctaSend')} • ₹99`}</span>
                     </>
                   )}
                 </span>
@@ -765,7 +879,7 @@ const Compose: React.FC = () => {
               <HeartIcon className="h-10 w-10 text-[var(--secondary)]" />
             </div>
             <h3 id="share-modal-title" className="text-2xl font-sans font-semibold text-[var(--primary)] flex items-center justify-center gap-2">
-              <span>Payment Successful!</span>
+              <span>{redeemedCoupon ? t('coupon.success') : 'Payment Successful!'}</span>
               <RoseIcon className="w-6 h-6 text-[var(--secondary)] inline-block" />
             </h3>
 
@@ -888,7 +1002,7 @@ const Compose: React.FC = () => {
                 }}
                 className="text-xs text-[var(--accent)] hover:underline inline-flex items-center gap-1 font-medium"
               >
-                <span>📜 View your paid roses in Order History ↓</span>
+                <span>📜 View your sent roses in Order History ↓</span>
               </button>
             </div>
           </section>
