@@ -143,11 +143,6 @@ const Receiver: React.FC = () => {
             interactive={true}
             cameraDistanceMultiplier={1.05}
           />
-          {/* Subtle Interactive Rotation Hint */}
-          <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/50 backdrop-blur-md border border-rose-300/25 text-[11px] font-medium tracking-wide text-[#fceef2]/90 pointer-events-none select-none shadow-md">
-            <span>Drag to rotate 3D rose</span>
-            <span className="text-xs">↻</span>
-          </div>
         </section>
 
         {/* Name and Message Box - Fitted directly to the screen */}
