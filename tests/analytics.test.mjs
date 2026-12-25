@@ -62,3 +62,48 @@ test('internal test fails explicitly without binding and records only excluded s
   assert.equal((await worker.fetch(make(payload),{ANALYTICS:{writeDataPoint:p=>points.push(p)}})).status,204);
   assert.equal(points[0].blobs[1],'internal_test');
 });
+
+test('fallback only for missing static analytics route; never duplicate a confirmed event or bypass blocks',async()=>{
+  const previous={window:globalThis.window,navigator:Object.getOwnPropertyDescriptor(globalThis,'navigator'),fetch:globalThis.fetch};
+  try {
+    globalThis.window={location:{search:'?utm_source=reddit'}};
+    Object.defineProperty(globalThis,'navigator',{value:{doNotTrack:'0'},configurable:true});
+    const mod=await import('../src/utils/analytics.ts?case=fallback');
+    for (const scenario of [
+      {status:404,fallback:true}, {status:405,fallback:true},
+      {status:200,type:'text/html; charset=utf-8',fallback:true},
+      {status:200,type:'application/json',fallback:false},
+      {status:204,fallback:false}, {status:403,fallback:false}, {status:429,fallback:false},
+      {status:503,fallback:false}, {status:200,type:'text/html',challenge:true,fallback:false},
+      {status:405,challenge:true,fallback:false}, {network:true,fallback:false},
+      {status:405,optOutAfter:true,fallback:false},
+    ]) {
+      const calls=[];
+      globalThis.navigator.globalPrivacyControl=false;
+      globalThis.fetch=async(...args)=>{
+        calls.push(args);
+        if(calls.length===2) return new Response(null,{status:204});
+        if(scenario.network) throw Error('network blocked');
+        if(scenario.optOutAfter) globalThis.navigator.globalPrivacyControl=true;
+        return new Response(null,{status:scenario.status,headers:{
+          ...(scenario.type?{'Content-Type':scenario.type}:{}),
+          ...(scenario.challenge?{'cf-mitigated':'challenge'}:{})
+        }});
+      };
+      mod.track('checkout');
+      await new Promise(resolve=>setImmediate(resolve));
+      assert.equal(calls.length,scenario.fallback?2:1,JSON.stringify(scenario));
+      if(scenario.fallback) {
+        assert.equal(calls[1][0],'/api/analytics/event');
+        assert.deepEqual(JSON.parse(calls[1][1].body),{event:'checkout',source:'reddit'});
+        assert.equal(calls[1][1].credentials,'omit');
+        assert.equal(calls[1][1].referrerPolicy,'no-referrer');
+        assert.equal(calls[1][1].redirect,'error');
+      }
+    }
+  } finally {
+    if(previous.window===undefined) delete globalThis.window; else globalThis.window=previous.window;
+    Object.defineProperty(globalThis,'navigator',previous.navigator);
+    globalThis.fetch=previous.fetch;
+  }
+});

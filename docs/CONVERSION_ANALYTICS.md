@@ -54,3 +54,11 @@ curl -i -X POST https://sendflowers.site/__sf/analytics \
 ```
 
 Check with `SELECT SUM(_sample_interval * double1) AS count FROM sendflowers_conversion WHERE blob2 = 'internal_test' AND timestamp >= NOW() - INTERVAL '1' HOUR FORMAT JSON`. Invocation logs are disabled on the new event Worker to avoid recording request metadata.
+
+## Static-host fallback (Render Free)
+
+If the static host returns 404, 405, or unexpected HTTP 200 HTML for the Worker analytics POST, the browser sends the same two-field event once to the existing Render API `/api/analytics/event`. No alternate request is sent after HTTP 204, security errors (403, 429, Cloudflare challenge), redirects, network failure, other statuses, or a privacy opt-out. This path does not write to the database, delay checkout, store an identity, or require another service. The server accepts only the production site origin, production backend mode, known event/source buckets, and 256-byte maximum bodies; it applies a shared per-process 180-request/minute bucket without extracting IPs. The endpoint is publicly callable and event data is necessarily approximate, not proof of a person or transaction.
+
+In the private Render logs, filter for `[sendflowers.browser_analytics]` and `"collector":"render_fallback"`; exclude `"internal_test":true`. Count records (each has `count:1`) by timestamp/date, event and source. This is an alternate collector, not evidence Analytics Engine received data. Check Worker SQL and Render logs separately; if both collect during different configurations, combine only known nonoverlapping periods or label the totals separately. Render Free log retention is limited and plan-dependent; record aggregate daily counts privately before logs expire. Verified paid/free totals remain separately logged via `[sendflowers.conversion]`, with durable transaction records the ultimate financial source of truth.
+
+For an isolated deployment smoke check against the **configured production backend API**, send `{"event":"visit","source":"internal_test"}` to `POST /api/analytics/event` with `Origin: https://sendflowers.site` and `Content-Type: application/json`; check 204 and the excluded log record. No gift or actual payment is needed. Never use production orders for analytics testing. Worker ingestion remains unconfirmed until the private dataset is queried.
