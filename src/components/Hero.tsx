@@ -52,6 +52,8 @@ const Hero: React.FC = () => {
           <div className="w-full max-w-[340px] sm:max-w-md lg:max-w-lg aspect-square min-h-[280px]">
             <RoseViewer className="w-full h-full" cameraDistanceMultiplier={0.92} elevationDeg={14} />
           </div>
+          {/* Original lightweight illustration; visible only inside the active holiday wrapper. */}
+          <img src="/media/sendflowers-christmas-scene.svg" alt="" aria-hidden="true" className="christmas-scene" width="560" height="210" />
         </div>
       </div>
     </section>

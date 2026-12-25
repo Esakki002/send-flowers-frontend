@@ -7,6 +7,7 @@ import { ThemeProvider } from './context/ThemeContext';
 
 const Receiver = lazy(() => import('./pages/Receiver'));
 const SampleRose = lazy(() => import('./pages/SampleRose'));
+const OccasionLanding = lazy(() => import('./pages/OccasionLanding'));
 
 // Helper component to sync URL language prefix with i18n
 const LanguageSync: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -19,6 +20,25 @@ const LanguageSync: React.FC<{ children: React.ReactNode }> = ({ children }) => 
       i18n.changeLanguage(lang);
     }
   }, [lang]);
+
+  // Keep search indexing policy correct on client-side navigation as well.
+  React.useEffect(() => {
+    const path = location.pathname.replace(/\/+$/, '') || '/';
+    const publicPage = /^\/(?:en|ta)?$/.test(path)
+      || /^\/(?:en\/|ta\/)?demo\/rose$/.test(path)
+      || /^\/(?:en\/|ta\/)?occasions\/(?:birthday|anniversary|apology|valentine|christmas)$/.test(path);
+    let robots = document.getElementById('sf-private-robots') as HTMLMetaElement | null;
+    if (publicPage) robots?.remove();
+    else {
+      if (!robots) {
+        robots = document.createElement('meta');
+        robots.id = 'sf-private-robots';
+        robots.name = 'robots';
+        document.head.appendChild(robots);
+      }
+      robots.content = 'noindex, nofollow, nosnippet';
+    }
+  }, [location.pathname]);
   return <>{children}</>;
 };
 
@@ -39,6 +59,11 @@ const App: React.FC = () => {
                 <Route path="/demo/rose" element={<SampleRose />} />
                 <Route path="/en/demo/rose" element={<SampleRose />} />
                 <Route path="/ta/demo/rose" element={<SampleRose />} />
+
+                {/* Static occasion pages have a matching SPA fallback for hosts that rewrite requests. */}
+                <Route path="/occasions/:slug" element={<OccasionLanding />} />
+                <Route path="/en/occasions/:slug" element={<OccasionLanding />} />
+                <Route path="/ta/occasions/:slug" element={<OccasionLanding />} />
 
                 {/* Receiver Pages (both legacy /c/:id and simple /:id, e.g. /sandal) */}
                 <Route path="/c/:id" element={<Receiver />} />

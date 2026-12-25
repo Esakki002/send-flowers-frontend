@@ -8,7 +8,11 @@ interface Props {
 }
 
 const OccasionTemplates: React.FC<Props> = ({ language, message, onUse }) => {
-  const [selected, setSelected] = useState<Occasion | null>(null);
+  const [selected, setSelected] = useState<Occasion | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const occasion = new URLSearchParams(window.location.search).get('occasion');
+    return occasion && Object.prototype.hasOwnProperty.call(occasionTemplates, occasion) ? occasion as Occasion : null;
+  });
   const copy = templateCopy[language];
   const suggestion = selected ? occasionTemplates[selected].message[language] : '';
   const alreadyUsed = !!suggestion && message === suggestion;

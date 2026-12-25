@@ -22,10 +22,13 @@ interface OrderItem {
   paid_at?: string;
   status: string;
   amount?: number;
+  locked?: boolean;
+  unlockAt?: string;
 }
 
 const OrderHistory: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const tamil = i18n.language === 'ta';
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedQrOrder, setSelectedQrOrder] = useState<OrderItem | null>(null);
@@ -152,7 +155,7 @@ const OrderHistory: React.FC = () => {
               Order History ({orders.length})
             </h2>
             <p className="text-sm text-[var(--muted)] mt-1">
-              Your sent 3D roses, shareable links, and QR codes.
+              {tamil ? 'புதிய தனிப்பயன் பரிசுகளுக்கு இணைப்பைச் சேமிக்கவும்; அவை இந்தச் சாதனத்தில் மட்டுமே பட்டியலிடப்படும்.' : 'Save your gift links. New personalized gifts are listed only on this device.'}
             </p>
           </div>
           <div className="flex items-center gap-2 self-start sm:self-auto">
@@ -224,6 +227,12 @@ const OrderHistory: React.FC = () => {
                   </span>
                 </div>
 
+                {order.locked ? (
+                  <div className="rounded-xl border border-[var(--secondary)]/20 p-3 my-3">
+                    <p className="text-sm font-semibold text-[var(--primary)]">🔒 {tamil ? 'திட்டமிட்ட பரிசு' : 'Scheduled gift'}</p>
+                    <p className="text-xs text-[var(--muted)] mt-1">{tamil ? 'திறக்கும் நேரம்: ' : 'Opens: '}{formatDate(order.unlockAt)}</p>
+                  </div>
+                ) : (<>
                 <div className="mb-2">
                   <p className="text-xs text-[var(--muted)]">To:</p>
                   <h3 className="text-lg font-semibold text-[var(--primary)] truncate">
@@ -237,6 +246,7 @@ const OrderHistory: React.FC = () => {
                 <div className="p-3 bg-[var(--soft-pink)]/40 dark:bg-white/5 rounded-xl my-3 text-xs italic text-[var(--text)] line-clamp-3 border border-[var(--secondary)]/15 dark:border-white/10">
                   &ldquo;{order.message}&rdquo;
                 </div>
+                </>)}
 
                 <p className="text-[0.7rem] text-[var(--muted)] mb-4">
                   {formatDate(order.paid_at)}
@@ -304,7 +314,7 @@ const OrderHistory: React.FC = () => {
               <CloseIcon className="w-5 h-5" />
             </button>
             <h3 className="text-lg font-semibold text-[var(--primary)]">
-              Rose for {selectedQrOrder.recipient_name}
+              {selectedQrOrder.locked ? (tamil ? 'திட்டமிட்ட பரிசு' : 'Scheduled gift') : `Rose for ${selectedQrOrder.recipient_name}`}
             </h3>
             <p className="text-xs text-[var(--muted)]">
               Scan this QR code with a phone to open the 3D rose card

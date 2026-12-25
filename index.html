@@ -31,6 +31,23 @@
     <link rel="preconnect" href="https://pub-7e0eebbb7c654f659ff403087e95bed3.r2.dev" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400;1,9..40,500&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet" />
     <script>
+      // The SPA shell also serves unguessable and legacy gift URLs. Only named public
+      // routes are indexable; never ask crawlers to index personal gift contents.
+      (function() {
+        var path = window.location.pathname.replace(/\/+$/, '') || '/';
+        var publicPage = /^\/(?:en|ta)?$/.test(path)
+          || /^\/(?:en\/|ta\/)?demo\/rose$/.test(path)
+          || /^\/(?:en\/|ta\/)?occasions\/(?:birthday|anniversary|apology|valentine|christmas)$/.test(path);
+        if (!publicPage) {
+          var robots = document.createElement('meta');
+          robots.name = 'robots';
+          robots.content = 'noindex, nofollow, nosnippet';
+          robots.id = 'sf-private-robots';
+          document.head.appendChild(robots);
+        }
+      })();
+    </script>
+    <script>
       (function() {
         try {
           var saved = localStorage.getItem('sf_theme') || 'system';

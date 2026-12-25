@@ -1,0 +1,50 @@
+/* Limited December treatment; scoped to the public home only. */
+.christmas-banner { background:#1d4b3a; color:#fff7e5; border-bottom:1px solid #447e5b; }
+.christmas-banner-inner { width:min(100%,1280px); margin:auto; padding:10px 18px; display:flex; align-items:center; flex-wrap:wrap; gap:9px 14px; }
+.christmas-banner-copy { flex:1 1 220px; min-width:0; display:flex; flex-wrap:wrap; gap:3px 10px; align-items:center; }
+.christmas-banner-copy strong { font-size:15px; }
+.christmas-banner-secondary { font-size:12px; color:#e1ecd8; }
+.christmas-banner-icon { color:#ffda8d; font-size:22px; line-height:1; }
+.christmas-banner-link { background:#fce5b1; color:#254431; border-radius:20px; min-height:34px; padding:7px 13px; font-size:12px; font-weight:700; }
+.christmas-banner-link:hover { background:#fff5d5; }
+.christmas-snow-toggle { min-height:34px; border:1px solid #8da991; color:#fff8e8; background:transparent; border-radius:20px; padding:6px 11px; font-size:11px; line-height:1.4; white-space:nowrap; }
+.christmas-banner-link:focus-visible,.christmas-snow-toggle:focus-visible { outline:3px solid #f7d788; outline-offset:3px; }
+.christmas-hero-wrapper { position:relative; }
+.christmas-active .hero-section {
+  background:
+    radial-gradient(ellipse at 80% 45%,#b9d7bd88,transparent 55%),
+    radial-gradient(ellipse at 12% 90%,#f1d9a88c,transparent 45%),
+    linear-gradient(125deg,#f8f0de 0%,#f1f5e9 56%,#dce9db 100%);
+}
+html.dark .christmas-active .hero-section {
+  background:
+    radial-gradient(ellipse at 82% 38%,#37744c66,transparent 56%),
+    radial-gradient(ellipse at 15% 80%,#c68d2140,transparent 55%),
+    linear-gradient(135deg,#162e25,#284437 55%,#152620);
+}
+.christmas-active .hero-visual::before { background:radial-gradient(ellipse at 50% 50%,#fcf0d5a6,transparent 73%); }
+html.dark .christmas-active .hero-visual::before { background:radial-gradient(ellipse at 50% 48%,#ead39936,transparent 65%); }
+.christmas-active .hero-visual { flex-direction:column; }
+.christmas-active .hero-content { padding-top:4rem; min-height:min(720px,90vh); }
+.christmas-scene { display:none; }
+.christmas-active .christmas-scene {
+  display:block; aspect-ratio:560/210; height:auto; width:min(100%,440px); max-width:100%; flex-shrink:0; margin:-26px auto 0; position:relative;
+}
+.christmas-snow { pointer-events:none; position:absolute; inset:0; overflow:hidden; z-index:2; contain:layout paint style; }
+.christmas-snow span {
+  pointer-events:none; position:absolute; top:0; width:var(--snow-size); height:var(--snow-size); border-radius:50%;
+  background:#fff; border:1px solid #faf5d8; box-shadow:0 0 5px #4f816b99; opacity:.75;
+  animation:sendflowers-snow var(--snow-speed) var(--snow-delay) linear infinite; 
+}
+.christmas-snow-paused span { animation-play-state:paused; }
+@keyframes sendflowers-snow { from { transform:translate(0,-3vh); } to { transform:translate(var(--snow-drift),115vh); } }
+@media (max-width:640px) {
+  .christmas-banner-inner { padding:10px 12px; gap:7px 9px; }
+  .christmas-banner-copy { flex:1 1 calc(100% - 36px); }
+  .christmas-active .hero-content { padding-top:2rem; padding-bottom:2rem; min-height:0; }
+  .christmas-active .christmas-scene { order:-1; margin:0 auto -9px; width:min(100%,300px); }
+  .christmas-snow span:nth-child(n+9) { display:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .christmas-snow, .christmas-snow-toggle { display:none !important; }
+}

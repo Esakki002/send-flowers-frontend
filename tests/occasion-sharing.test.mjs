@@ -14,11 +14,11 @@ async function loadUtility(name) {
 const { occasionTemplates } = await loadUtility('occasionTemplates');
 const { buildWhatsAppShareUrl } = await loadUtility('whatsapp');
 
-test('all five occasions have distinct editable messages in both languages within the 500-character limit', () => {
-  assert.equal(Object.keys(occasionTemplates).length, 5);
+test('all seven occasions have distinct editable messages in both languages within the 500-character limit', () => {
+  assert.equal(Object.keys(occasionTemplates).length, 7);
   for (const lang of ['en', 'ta']) {
     const messages = Object.values(occasionTemplates).map(x => x.message[lang]);
-    assert.equal(new Set(messages).size, 5);
+    assert.equal(new Set(messages).size, 7);
     assert.ok(messages.every(text => text.length > 20 && text.length <= 500));
     if (lang === 'ta') assert.ok(messages.every(text => /[\u0B80-\u0BFF]/u.test(text)));
   }
