@@ -14,6 +14,7 @@ import VoicePlayer from './VoicePlayer';
 import { getDeviceId } from '../utils/device';
 import { getApiUrl } from '../utils/api';
 import { resolveProperShareUrl } from '../utils/url';
+import { loadPendingPayment, storePendingPayment, retryPaymentVerification, PendingPayment } from '../utils/paymentRecovery';
 
 interface FormData {
   senderName: string;
@@ -31,6 +32,7 @@ interface RoseResult {
   cardId?: string;
   shareUrl?: string;
   emailResult?: EmailResult | null;
+  delivery?: 'email' | 'qr' | 'link';
 }
 
 interface EmailResult {
@@ -74,6 +76,10 @@ const Compose: React.FC = () => {
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentError, setPaymentError] = useState('');
+  const [pendingPayment, setPendingPayment] = useState<PendingPayment | null>(loadPendingPayment);
+  const [checkoutUnconfirmed, setCheckoutUnconfirmed] = useState(false);
+  const retryCallback = useRef<(() => Promise<void>) | null>(null);
+  const verificationInProgress = useRef(false);
   const [emailResult, setEmailResult] = useState<EmailResult | null>(null);
   const [couponCode, setCouponCode] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState('');
@@ -239,16 +245,23 @@ const Compose: React.FC = () => {
     setPaymentError('');
   };
 
-  const finishRose = (result: RoseResult, wasCoupon = false) => {
+  const finishRose = (result: RoseResult, wasCoupon = false, recovered = false) => {
     const properShareUrl = resolveProperShareUrl(result.shareUrl, result.cardId);
     if (result.success !== true || !properShareUrl) {
       throw new Error(t('coupon.creationFailed'));
     }
-    if (result.cardId && audioData) {
+    if (result.cardId && audioData && !recovered) {
       try {
         sessionStorage.setItem(`sf_card_audio_${result.cardId}`, audioData);
         localStorage.setItem(`sf_card_audio_${result.cardId}`, audioData);
       } catch {}
+    }
+    if (recovered && result.delivery) setData(prev => ({...prev, delivery: result.delivery!, recipientName: '', email: ''}));
+    if (!wasCoupon) {
+      storePendingPayment(null);
+      setPendingPayment(null);
+      setCheckoutUnconfirmed(false);
+      retryCallback.current = null;
     }
     setRedeemedCoupon(wasCoupon);
     setShareUrl(properShareUrl);
@@ -257,9 +270,51 @@ const Compose: React.FC = () => {
     setIsShareModalOpen(true);
   };
 
+  const requestPost = (path: string, payload: object) => fetch(getApiUrl(path), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(20000),
+  });
+
+  const recoverPayment = async () => {
+    if (verificationInProgress.current) return;
+    if (!pendingPayment && retryCallback.current) {
+      await retryCallback.current();
+      return;
+    }
+    if (!pendingPayment) return;
+    verificationInProgress.current = true;
+    setIsProcessing(true);
+    setPaymentError('');
+    try {
+      const result = await retryPaymentVerification(() => requestPost('/api/payment/recover', pendingPayment));
+      if (result.success !== true) throw new Error('Unconfirmed');
+      finishRose({...result, success: true}, false, true);
+    } catch {
+      setPaymentError(t('payment.pending'));
+    } finally {
+      verificationInProgress.current = false;
+      setIsProcessing(false);
+    }
+  };
+
+  const startAnotherRose = () => {
+    if (!window.confirm(t('payment.confirmNew'))) return;
+    storePendingPayment(null);
+    setPendingPayment(null);
+    setCheckoutUnconfirmed(false);
+    retryCallback.current = null;
+    setPaymentError('');
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isProcessing || isApplyingCoupon) return;
+    if (pendingPayment || checkoutUnconfirmed) {
+      await recoverPayment();
+      return;
+    }
     // Never silently fall back to a paid checkout if the customer entered a code.
     if (couponCode.trim() && !appliedCoupon) {
       setCouponError(t('coupon.applyFirst'));
@@ -335,7 +390,7 @@ const Compose: React.FC = () => {
       }
 
       const orderData = await res.json();
-      console.log('Order created on backend:', orderData);
+
 
       // 2. Check if we are in mock mode (placeholder Razorpay keys)
       if (orderData.isMock) {
@@ -377,6 +432,13 @@ const Compose: React.FC = () => {
         throw new Error('Could not load Razorpay SDK. Please check your internet connection or adblocker.');
       }
 
+      // Store only the opaque recovery token, before opening Razorpay. This
+      // permits recovering after the browser closes even before the callback.
+      if (typeof orderData.recoveryToken === 'string' && orderData.recoveryToken) {
+        const pending = { orderId: orderData.orderId, recoveryToken: orderData.recoveryToken };
+        storePendingPayment(pending);
+        setPendingPayment(pending);
+      }
       const options: RazorpayOptions = {
         key: orderData.keyId,
         amount: orderData.amount,
@@ -392,46 +454,36 @@ const Compose: React.FC = () => {
           color: '#831843',
         },
         handler: async (response: RazorpaySuccessResponse) => {
-          try {
-            console.log('Razorpay payment response received:', response);
-            const verifyRes = await fetch(getApiUrl('/api/payment/verify-payment'), {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-                senderName: data.senderName,
-                recipientName: data.recipientName,
-                message: data.message,
-                language: data.language,
-                email: data.email,
-                delivery: data.delivery,
-                deviceId: getDeviceId(),
-                audioData: audioData || undefined,
-                frontendUrl: frontendOrigin,
-                origin: frontendOrigin,
-              }),
-            });
-
-            if (!verifyRes.ok) {
-              const verifyErr = await verifyRes.json().catch(() => ({}));
-              throw new Error(verifyErr.detail || 'Payment verification failed.');
+          setCheckoutUnconfirmed(true);
+          const verifyPayload = {
+            ...giftDetails,
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+          };
+          const verifySamePayment = async () => {
+            if (verificationInProgress.current) return;
+            verificationInProgress.current = true;
+            setIsProcessing(true);
+            setPaymentError('');
+            try {
+              const result = await retryPaymentVerification(() => requestPost('/api/payment/verify-payment', verifyPayload));
+              if (result.success !== true) throw new Error('Unconfirmed');
+              finishRose({...result, success: true});
+            } catch {
+              setPaymentError(t('payment.pending'));
+            } finally {
+              verificationInProgress.current = false;
+              setIsProcessing(false);
             }
-
-            const result = await verifyRes.json();
-            finishRose(result);
-          } catch (err: any) {
-            console.error('Payment verification failed:', err);
-            setPaymentError(err.message || 'Error verifying payment.');
-          } finally {
-            setIsProcessing(false);
-          }
+          };
+          retryCallback.current = verifySamePayment;
+          await verifySamePayment();
         },
         modal: {
           ondismiss: () => {
-            console.log('Razorpay modal dismissed');
-            setIsProcessing(false);
+            // Closing checkout is not proof that a payment failed.
+            if (!verificationInProgress.current) setIsProcessing(false);
           },
         },
       };
@@ -439,7 +491,8 @@ const Compose: React.FC = () => {
       const razorpayInstance = new window.Razorpay(options);
       razorpayInstance.on('payment.failed', (resp: any) => {
         setPaymentError(resp.error?.description || 'Payment failed.');
-        setIsProcessing(false);
+        // Razorpay may permit another attempt inside the same modal. Do not
+        // enable the underlying form while the checkout modal is still open.
       });
       razorpayInstance.open();
     } catch (err: any) {
@@ -786,10 +839,23 @@ const Compose: React.FC = () => {
                 </div>
               )}
 
+              {(pendingPayment || checkoutUnconfirmed) ? (
+                <div role="status" className="rounded-lg border border-amber-500/50 bg-amber-500/10 p-4 space-y-3">
+                  <p className="text-sm font-medium text-[var(--primary)]">{t('payment.pending')}</p>
+                  <button type="button" onClick={recoverPayment} disabled={isProcessing}
+                    className="w-full py-3 rounded-xl bg-gradient-to-r from-[#831843] to-[#be123c] text-white font-semibold disabled:opacity-50">
+                    {isProcessing ? t('payment.checking') : t('payment.retry')}
+                  </button>
+                  <button type="button" disabled={isProcessing} onClick={startAnotherRose}
+                    className="text-sm text-[var(--muted)] underline underline-offset-2 disabled:opacity-50">
+                    {t('payment.startNew')}
+                  </button>
+                </div>
+              ) : null}
               {/* Send button */}
               <button
                 type="submit"
-                disabled={isProcessing || isApplyingCoupon}
+                disabled={isProcessing || isApplyingCoupon || !!pendingPayment || checkoutUnconfirmed}
                 className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#831843] to-[#be123c] dark:from-[#e0597d] dark:to-[#a0325d] hover:brightness-110 text-white disabled:opacity-50 disabled:cursor-not-allowed transition font-semibold shadow-lg shadow-rose-950/20 dark:shadow-rose-950/40"
               >
                 <span className="flex items-center justify-center space-x-2">
@@ -886,7 +952,7 @@ const Compose: React.FC = () => {
             {data.delivery === 'email' ? (
               <div className="space-y-3 w-full">
                 <p className="text-[var(--text)] font-medium">
-                  Your rose for <span className="text-[var(--primary)] font-semibold">{data.recipientName}</span> has been created!
+                  {data.recipientName ? <>Your rose for <span className="text-[var(--primary)] font-semibold">{data.recipientName}</span> has been created!</> : t('payment.recovered')}
                 </p>
                 {data.email && (
                   <div className="p-3 bg-[var(--soft-pink)] rounded-lg text-sm text-[var(--text)]">
@@ -900,6 +966,12 @@ const Compose: React.FC = () => {
                       </p>
                     )}
                   </div>
+                )}
+                {emailResult?.status !== 'sent' && emailResult?.status !== 'simulated' && (
+                  <p role="status" className="text-sm text-[var(--muted)]">{t('payment.emailUnconfirmed')}</p>
+                )}
+                {!data.email && emailResult?.status === 'sent' && (
+                  <p className="text-sm text-emerald-500">{t('payment.emailSent')}</p>
                 )}
                 <div className="mt-4 pt-3 border-t border-[var(--secondary)]/20 text-left">
                   <p className="text-xs uppercase tracking-wider text-[var(--muted)] mb-1">Direct link also available:</p>
@@ -924,7 +996,7 @@ const Compose: React.FC = () => {
             ) : data.delivery === 'qr' ? (
               <div className="space-y-4">
                 <p className="text-sm text-[var(--muted)]">
-                  Scan this heart QR code to open the rose card for {data.recipientName}.
+                  Scan this heart QR code to open the rose card{data.recipientName ? ' for ' + data.recipientName : ''}.
                 </p>
                 {qrImage ? (
                   <div className="p-2 bg-white rounded-xl shadow-lg inline-block">
@@ -959,7 +1031,7 @@ const Compose: React.FC = () => {
             ) : (
               <div className="space-y-3 w-full">
                 <p className="text-sm text-[var(--muted)]">
-                  Share this private link with {data.recipientName} to open the 3D rose!
+                  Share this private link{data.recipientName ? ' with ' + data.recipientName : ''} to open the 3D rose!
                 </p>
                 <div className="flex w-full gap-2">
                   <input
