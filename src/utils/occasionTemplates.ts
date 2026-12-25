@@ -2,14 +2,14 @@ export type GiftLanguage = 'en' | 'ta';
 export type Occasion = 'birthday' | 'anniversary' | 'apology' | 'longDistance' | 'justBecause' | 'valentine' | 'christmas';
 
 type OccasionTemplate = {
-  icon: string;
+  icon: Occasion;
   label: Record<GiftLanguage, string>;
   message: Record<GiftLanguage, string>;
 };
 
 export const occasionTemplates: Record<Occasion, OccasionTemplate> = {
   valentine: {
-    icon: '💌',
+    icon: 'valentine',
     label: { en: 'Valentine’s Day', ta: 'காதலர் தினம்' },
     message: {
       en: 'Happy Valentine’s Day! Every day with you is a reason to celebrate. Thank you for filling my world with warmth and love. This rose is for you.',
@@ -17,7 +17,7 @@ export const occasionTemplates: Record<Occasion, OccasionTemplate> = {
     },
   },
   christmas: {
-    icon: '🎄',
+    icon: 'christmas',
     label: { en: 'Christmas', ta: 'கிறிஸ்துமஸ்' },
     message: {
       en: 'Merry Christmas! May your home be filled with warmth, your heart with joy, and the days ahead with beautiful memories. Sending you a rose with love.',
@@ -25,7 +25,7 @@ export const occasionTemplates: Record<Occasion, OccasionTemplate> = {
     },
   },
   birthday: {
-    icon: '🎂',
+    icon: 'birthday',
     label: { en: 'Birthday', ta: 'பிறந்தநாள்' },
     message: {
       en: 'Happy birthday! May this day bring you the same warmth, joy and love you bring into my life. Here is a little rose to celebrate you.',
@@ -33,7 +33,7 @@ export const occasionTemplates: Record<Occasion, OccasionTemplate> = {
     },
   },
   anniversary: {
-    icon: '💞',
+    icon: 'anniversary',
     label: { en: 'Anniversary', ta: 'ஆண்டு நிறைவு' },
     message: {
       en: 'Happy anniversary! Every little moment with you has become a beautiful memory. I am so grateful for our journey together and everything still to come.',
@@ -41,7 +41,7 @@ export const occasionTemplates: Record<Occasion, OccasionTemplate> = {
     },
   },
   apology: {
-    icon: '🤍',
+    icon: 'apology',
     label: { en: 'I’m sorry', ta: 'மன்னிப்புக் கேட்க' },
     message: {
       en: 'I’m sorry for hurting you. I value you and the trust between us. I want to listen, learn from this, and do better. This rose is a small reminder of how much you mean to me.',
@@ -49,7 +49,7 @@ export const occasionTemplates: Record<Occasion, OccasionTemplate> = {
     },
   },
   longDistance: {
-    icon: '🌙',
+    icon: 'longDistance',
     label: { en: 'Long distance', ta: 'தொலைவில் இருந்தாலும்' },
     message: {
       en: 'Miles may keep us apart, but you are never far from my thoughts. Until we meet again, let this rose bring a little piece of my heart to yours.',
@@ -57,7 +57,7 @@ export const occasionTemplates: Record<Occasion, OccasionTemplate> = {
     },
   },
   justBecause: {
-    icon: '🌹',
+    icon: 'justBecause',
     label: { en: 'Just because', ta: 'அன்பைச் சொல்ல' },
     message: {
       en: 'No special reason, just a little reminder that you make my ordinary days feel extraordinary. I’m lucky to have you in my life.',

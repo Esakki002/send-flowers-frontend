@@ -1,4 +1,5 @@
 import React, { Suspense, lazy } from 'react';
+import './styles/gift-polish.css';
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { I18nextProvider } from 'react-i18next';
 import i18n from './i18n';

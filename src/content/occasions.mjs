@@ -3,7 +3,7 @@ export const origin = 'https://sendflowers.site';
 export const slugs = ['birthday', 'anniversary', 'apology', 'valentine', 'christmas'];
 export const occasions = {
   birthday: {
-    emoji: '🎂', accent: 'birthday',
+    icon: 'birthday', accent: 'birthday',
     en: {
       name: 'Birthday', title: 'A birthday rose they can keep', description: 'Send a personalized digital birthday rose with a heartfelt message, voice note or memory photo. Share a little surprise with someone you love.',
       intro: 'When you can’t be there to celebrate, a little surprise can make someone feel remembered. Give them a rose with the words only you could write.',
@@ -18,7 +18,7 @@ export const occasions = {
     },
   },
   anniversary: {
-    emoji: '💍', accent: 'anniversary',
+    icon: 'anniversary', accent: 'anniversary',
     en: {
       name: 'Anniversary', title: 'An anniversary rose for your favourite person', description: 'Celebrate an anniversary with a digital rose, a personal love note, and a memory photo. Make a surprise that opens on your special date.',
       intro: 'From your first hello to the little moments you share today, your story deserves a keepsake. Send a rose with a memory only the two of you understand.',
@@ -33,7 +33,7 @@ export const occasions = {
     },
   },
   apology: {
-    emoji: '🤍', accent: 'apology',
+    icon: 'apology', accent: 'apology',
     en: {
       name: 'Apology', title: 'A gentle rose to say you’re sorry', description: 'Send a thoughtful digital apology rose with honest words and an optional voice note. A small gesture to accompany a sincere apology.',
       intro: 'A gift can’t erase what happened, but thoughtful words can be a beginning. Use a rose to express your apology without asking for anything in return.',
@@ -48,7 +48,7 @@ export const occasions = {
     },
   },
   valentine: {
-    emoji: '💌', accent: 'valentine',
+    icon: 'valentine', accent: 'valentine',
     en: {
       name: 'Valentine’s Day', title: 'A Valentine’s rose, even from miles away', description: 'Send a digital Valentine’s Day rose with a love letter, photo or voice note. A romantic online surprise for someone special.',
       intro: 'Distance doesn’t have to get in the way of a Valentine’s Day surprise. Send a digital rose carrying your own words, your voice and a little piece of your story.',
@@ -63,7 +63,7 @@ export const occasions = {
     },
   },
   christmas: {
-    emoji: '🎄', accent: 'christmas',
+    icon: 'christmas', accent: 'christmas',
     en: {
       name: 'Christmas', title: 'A little Christmas magic in a digital rose', description: 'Send a Christmas digital rose gift with festive colours, a personal greeting, voice note or photo. A thoughtful surprise for friends and family.',
       intro: 'Send a bit of warmth wherever your favourite people are this Christmas. Choose a festive background, add a greeting in your own words, and deliver a gift they can enjoy from afar.',
@@ -86,6 +86,8 @@ export const demoPath = (lang) => `${lang === 'ta' ? '/ta' : ''}/demo/rose`;
 export const pageTitle = (entry, lang) => `${entry[lang].title} | SendFlowers`;
 export const escapeHtml = (value) => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+const lineIcon = (name) => `<svg class="occasion-line-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="/icons/gift-icons.svg#${name}"></use></svg>`;
+
 export function pageBody(slug, lang) {
   const entry = occasions[slug];
   if (!entry || !slugs.includes(slug) || !['en','ta'].includes(lang)) throw new Error('Unknown occasion');
@@ -102,7 +104,7 @@ export function pageBody(slug, lang) {
         <nav aria-label="${tamil ? 'பக்க வழிகாட்டி' : 'Breadcrumb'}" class="occasion-breadcrumb"><a href="${homePath(lang)}">${tamil ? 'முகப்பு' : 'Home'}</a> <span aria-hidden="true">/</span> <span>${esc(c.name)}</span></nav>
         <div class="occasion-hero">
           <div>
-            <span class="occasion-eyebrow"><span aria-hidden="true">${entry.emoji}</span> ${esc(c.name)}</span>
+            <span class="occasion-eyebrow">${lineIcon(entry.icon)} ${esc(c.name)}</span>
             <h1>${esc(c.title)}</h1>
             <p>${esc(c.intro)}</p>
             <div class="occasion-actions">
@@ -111,7 +113,7 @@ export function pageBody(slug, lang) {
             </div>
             <small>${tamil ? 'செயலியோ உள்நுழைவோ தேவையில்லை. டிஜிட்டல் பரிசு இணைப்பு.' : 'No app or login required. A digital gift link.'}</small>
           </div>
-          <div class="occasion-illustration" aria-hidden="true"><div class="occasion-art-inner"><img width="320" height="320" src="/models/rose-fallback.png" alt=""><span>${entry.emoji}</span></div></div>
+          <div class="occasion-illustration" aria-hidden="true"><div class="occasion-art-inner"><img width="320" height="320" src="/models/rose-fallback.png" alt=""><span class="occasion-art-badge">${lineIcon(entry.icon)}</span></div></div>
         </div>
         <section class="occasion-tips">
           <h2>${tamil ? 'உங்கள் பரிசைச் சிறப்பாக்க மூன்று வழிகள்' : 'Three ways to make it meaningful'}</h2>
@@ -124,7 +126,7 @@ export function pageBody(slug, lang) {
         </section>
         <section class="occasion-related">
           <h2>${tamil ? 'மற்ற சிறப்பு தருணங்கள்' : 'More moments worth celebrating'}</h2>
-          <ul>${slugs.filter(s=>s!==slug).map(s=>`<li><a href="${occasionPath(s,lang)}"><span aria-hidden="true">${occasions[s].emoji}</span> ${esc(occasions[s][lang].name)} <span aria-hidden="true">→</span></a></li>`).join('')}</ul>
+          <ul>${slugs.filter(s=>s!==slug).map(s=>`<li><a href="${occasionPath(s,lang)}">${lineIcon(occasions[s].icon)} ${esc(occasions[s][lang].name)} ${lineIcon("arrow")}</a></li>`).join('')}</ul>
         </section>
       </main>
       <footer class="occasion-footer"><a href="${homePath(lang)}">SendFlowers</a><p>${tamil ? 'டிஜிட்டல் ரோஜா · அன்பால் உருவாக்கப்பட்டது' : 'A digital rose, made with love.'}</p><p class="occasion-credit">3D Rose: <a href="https://sketchfab.com/3d-models/red-rose-ninja-d85844b324954542863cf098d5701f3f">Red Rose ninja</a> by <a href="https://sketchfab.com/freefireninjagamer">NINJA 55</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p></footer>

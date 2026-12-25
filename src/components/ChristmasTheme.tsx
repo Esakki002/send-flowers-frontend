@@ -2,9 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isChristmasSeason } from '../utils/season.mjs';
 import { occasionPath } from '../content/occasions.mjs';
+import BrandIcon from '../icons/BrandIcon';
 import '../styles/christmas.css';
 
-const flakes = Array.from({length: 16}, (_, i) => ({
+const flakes = Array.from({length: 12}, (_, i) => ({
   left: `${(i * 17 + 9) % 100}%`,
   '--snow-size': `${i % 3 + 3}px`,
   '--snow-speed': `${8 + (i % 5) * 2}s`,
@@ -37,14 +38,14 @@ export default function ChristmasTheme({children}: {children: React.ReactNode}) 
   return <div className={active ? 'christmas-active' : undefined}>
     {active && <div className="christmas-banner">
       <div className="christmas-banner-inner">
-        <span className="christmas-banner-icon" aria-hidden="true">🎄</span>
+        <span className="christmas-banner-icon"><BrandIcon name="christmas" className="w-5 h-5"/></span>
         <div className="christmas-banner-copy">
           <strong>{tamil ? 'இனிய கிறிஸ்துமஸ்!' : 'Merry Christmas!'}</strong>
-          <span className="christmas-banner-secondary">{tamil ? 'அன்பை ஒரு ரோஜாவுடன் பகிருங்கள்.' : 'A little holiday magic, delivered with a rose.'}</span>
+          <span className="christmas-banner-secondary">{tamil ? 'சிறப்பு நாள் பரிசுகள்' : 'A rose for the holidays'}</span>
         </div>
-        <a href={occasionPath('christmas',language)} className="christmas-banner-link">{tamil ? 'பண்டிகைப் பரிசு' : 'Festive gifts'} <span aria-hidden="true">→</span></a>
-        <button type="button" className="christmas-snow-toggle" aria-pressed={paused} onClick={()=>setPaused(p=>!p)}>
-          <span aria-hidden="true">{paused ? '▶' : 'Ⅱ'}</span> {paused ? (tamil ? 'பனி தொடங்கு' : 'Resume snow') : (tamil ? 'பனி நிறுத்து' : 'Pause snow')}
+        <a href={occasionPath('christmas',language)} className="christmas-banner-link">{tamil ? 'பண்டிகைப் பரிசு' : 'Festive gifts'} <BrandIcon name="arrow" className="w-4 h-4"/></a>
+        <button type="button" className="christmas-snow-toggle" aria-pressed={paused} aria-label={paused ? (tamil ? 'பனி தொடங்கு' : 'Resume snow') : (tamil ? 'பனி நிறுத்து' : 'Pause snow')} title={paused ? (tamil ? 'பனி தொடங்கு' : 'Resume snow') : (tamil ? 'பனி நிறுத்து' : 'Pause snow')} onClick={()=>setPaused(p=>!p)}>
+          <BrandIcon name={paused ? 'play' : 'pause'} className="w-4 h-4"/>
         </button>
       </div>
     </div>}

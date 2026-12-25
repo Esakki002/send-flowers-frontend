@@ -71,3 +71,12 @@
   .occasion-shell.occasion-christmas { --o-pink:#132e27; --o-cream:#1e4132; --o-text:#fff8e7; --o-accent:#b72b43; --o-muted:#d5e9d9; --o-line:#486750; --o-glow:#376745; }
   .occasion-eyebrow { color:var(--o-text); }
 }
+/* Shared line icon color and quiet badges. */
+.occasion-line-icon { width:20px; height:20px; display:inline-block; flex:none; color:var(--o-accent); vertical-align:middle; }
+.occasion-eyebrow { display:flex; align-items:center; gap:8px; }
+.occasion-art-inner > .occasion-art-badge { width:62px; height:62px; border-radius:16px; box-shadow:none; }
+.occasion-art-badge .occasion-line-icon { width:30px; height:30px; }
+.occasion-related a { justify-content:flex-start; gap:9px; }
+.occasion-related a > .occasion-line-icon:last-child {margin-left:auto;width:15px;height:15px;color:var(--o-muted);}
+@media(max-width:760px){.occasion-art-inner>.occasion-art-badge{width:48px;height:48px;right:0}.occasion-art-badge .occasion-line-icon{width:25px;height:25px}.occasion-related a{font-size:12px;gap:5px}}
+@media(prefers-color-scheme:dark){.occasion-line-icon{color:#f0bdce}.occasion-christmas .occasion-line-icon{color:#edcf99}}

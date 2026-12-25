@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import BrandIcon from '../icons/BrandIcon';
 import { useParams, useLocation } from 'react-router-dom';
 import RoseIcon from '../icons/RoseIcon';
 import { getApiUrl } from '../utils/api';
@@ -45,12 +46,12 @@ const LockedScreen: React.FC<{ gift: LockedGift; receivedAt: number; onDue: () =
   const opensAt = new Intl.DateTimeFormat(gift.language === 'ta' ? 'ta-IN' : 'en-IN', {dateStyle:'medium',timeStyle:'short'}).format(new Date(gift.unlockAt));
   return (
     <main className="min-h-dvh flex items-center justify-center bg-[radial-gradient(ellipse_at_top,#693148,#261421_65%,#150b14)] px-4 py-10 text-white" lang={gift.language}>
-      <section className="w-full max-w-lg rounded-3xl bg-[#271623]/90 border border-pink-300/25 shadow-2xl p-6 sm:p-10 text-center space-y-5">
-        <div aria-hidden="true" className="text-6xl motion-safe:animate-bounce">🎁</div>
+      <section className="w-full max-w-lg rounded-2xl bg-[#271623]/90 border border-pink-300/15 p-7 sm:p-10 text-center space-y-5">
+        <div aria-hidden="true" className="gift-seal text-[#fae0b2]"><BrandIcon name="calendar"/></div>
         <h1 className="font-serif text-3xl sm:text-4xl text-[#ffe0e8]">{copy.lockedTitle}</h1>
         <p className="text-[#fceef2]">{copy.lockedBody}</p>
         <div aria-label={copy.countdown} role="timer" className="grid grid-cols-4 gap-2">
-          {(['days','hours','minutes','seconds'] as const).map(key => <div key={key} className="rounded-xl bg-pink-200/10 px-1 py-3">
+          {(['days','hours','minutes','seconds'] as const).map(key => <div key={key} className="rounded-lg border border-pink-200/15 bg-pink-200/5 px-1 py-3">
             <p className="tabular-nums text-2xl sm:text-3xl font-bold">{String(parts[key]).padStart(2,'0')}</p>
             <p className="text-[11px] sm:text-xs text-[#fceef2]">{copy[key]}</p>
           </div>)}
