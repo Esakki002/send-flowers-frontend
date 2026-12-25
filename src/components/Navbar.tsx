@@ -54,8 +54,9 @@ const Navbar: React.FC = () => {
         </RouterLink>
 
         {/* Desktop links */}
-        <ul className="hidden md:flex items-center space-x-6 text-[var(--text)] text-sm font-medium">
+        <ul className="hidden lg:flex items-center space-x-3 xl:space-x-6 text-[var(--text)] text-sm font-medium">
           <li><a href="#how-it-works" className="hover:text-[var(--secondary)] transition-colors">{t('navbar.howItWorks')}</a></li>
+          <li><a href="#demo" className="hover:text-[var(--secondary)] transition-colors">{t('navbar.demo')}</a></li>
           <li><a href="#features" className="hover:text-[var(--secondary)] transition-colors">{t('navbar.features')}</a></li>
           <li><a href="#pricing" className="hover:text-[var(--secondary)] transition-colors">{t('navbar.pricing')}</a></li>
           {hasOrders && (
@@ -65,11 +66,14 @@ const Navbar: React.FC = () => {
         </ul>
 
         {/* Actions */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-3 shrink-0">
+          <a href="#demo" className="lg:hidden inline-flex items-center justify-center h-8 px-1.5 text-xs font-semibold text-[var(--primary)] hover:text-[var(--secondary)]">
+            {t('navbar.demo')}
+          </a>
           {hasOrders && (
             <a
               href="#history"
-              className="md:hidden inline-flex items-center justify-center h-8 text-xs font-semibold text-[var(--primary)] hover:text-[var(--secondary)] px-2 rounded-md transition"
+              className="hidden min-[420px]:inline-flex lg:hidden items-center justify-center h-8 text-xs font-semibold text-[var(--primary)] hover:text-[var(--secondary)] px-2 rounded-md transition"
             >
               Orders
             </a>

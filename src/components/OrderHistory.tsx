@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import * as QRCode from 'qrcode';
 import { getDeviceId } from '../utils/device';
 import { getApiUrl } from '../utils/api';
@@ -10,7 +11,7 @@ import { resolveProperShareUrl } from '../utils/url';
 
 interface OrderItem {
   order_id: string;
-  payment_id: string;
+  payment_id: string | null;
   card_id: string;
   sender_name: string;
   recipient_name: string;
@@ -24,6 +25,7 @@ interface OrderItem {
 }
 
 const OrderHistory: React.FC = () => {
+  const { t } = useTranslation();
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedQrOrder, setSelectedQrOrder] = useState<OrderItem | null>(null);
@@ -150,7 +152,7 @@ const OrderHistory: React.FC = () => {
               Order History ({orders.length})
             </h2>
             <p className="text-sm text-[var(--muted)] mt-1">
-              Your purchased 3D roses, shareable links, and QR codes.
+              Your sent 3D roses, shareable links, and QR codes.
             </p>
           </div>
           <div className="flex items-center gap-2 self-start sm:self-auto">
@@ -215,7 +217,7 @@ const OrderHistory: React.FC = () => {
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100/90 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-400/30">
-                    ✓ Paid ₹{order.amount || 99}
+                    ✓ {order.status === 'REDEEMED' || order.amount === 0 ? t('coupon.historyFree') : `Paid ₹${order.amount ?? 99}`}
                   </span>
                   <span className="text-[0.7rem] uppercase tracking-wider text-[var(--muted)]">
                     {order.delivery === 'email' ? '✉️ Email' : order.delivery === 'qr' ? '📱 QR Code' : '🔗 Link'}

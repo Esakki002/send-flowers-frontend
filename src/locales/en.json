@@ -6,7 +6,8 @@
     "pricing": "Pricing",
     "faq": "FAQ",
     "sendRose": "Send a rose",
-    "language": "Language"
+    "language": "Language",
+    "demo": "Demo"
   },
   "hero": {
     "eyebrow": "A DIGITAL ROSE THAT NEVER WILTS",
@@ -45,5 +46,23 @@
     "freeBadge": "Free interactive preview",
     "tryTitle": "Try the recipient experience yourself",
     "tryDescription": "Open a sample rose for free, then create a personalized rose with your own message or voice note."
+  },
+  "coupon": {
+    "label": "Have a coupon code?",
+    "placeholder": "Enter coupon code",
+    "apply": "Apply",
+    "applying": "Checking…",
+    "remove": "Remove",
+    "invalid": "Invalid or unavailable coupon. Check the code and try again.",
+    "applied": "Coupon applied! No payment required.",
+    "applyFirst": "Apply or remove your coupon code before continuing.",
+    "rosePrice": "Rose price",
+    "discount": "Coupon discount",
+    "total": "Total",
+    "sendFree": "Send free rose • ₹0",
+    "processing": "Creating your free rose…",
+    "success": "Your free rose is ready!",
+    "creationFailed": "Could not create the rose. Please try again.",
+    "historyFree": "Free · ₹0"
   }
 }

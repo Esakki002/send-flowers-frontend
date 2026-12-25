@@ -7,7 +7,7 @@ const ProductDemo: React.FC = () => {
   const tamil = i18n.language === 'ta';
 
   return (
-    <section id="demo" aria-labelledby="demo-heading" className="py-16 sm:py-20 bg-gradient-to-b from-[var(--background)] via-[var(--soft-pink)]/40 to-[var(--background)] dark:from-[var(--background)] dark:via-[#1e0e1a]/60 dark:to-[var(--background)]">
+    <section id="demo" aria-labelledby="demo-heading" className="scroll-mt-20 py-16 sm:py-20 bg-gradient-to-b from-[var(--background)] via-[var(--soft-pink)]/40 to-[var(--background)] dark:from-[var(--background)] dark:via-[#1e0e1a]/60 dark:to-[var(--background)]">
       <div className="max-w-6xl mx-auto px-4">
         <div className="text-center max-w-2xl mx-auto">
           <p className="text-xs uppercase tracking-[0.28em] text-[var(--accent)] font-semibold">{t('demo.eyebrow')}</p>
