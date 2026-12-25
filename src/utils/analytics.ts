@@ -1,3 +1,5 @@
+import { getApiUrl } from './api.ts';
+
 type AnalyticsEvent = 'visit' | 'demo' | 'checkout' | 'paid_observed' | 'free_observed';
 
 const sourceAliases: Record<string, string> = {
@@ -25,6 +27,22 @@ export function analyticsSource(): string | undefined {
     return source;
   } catch { return undefined; }
 }
+async function sendEvent(event: AnalyticsEvent, source: string): Promise<void> {
+  const init: RequestInit = {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true,
+    redirect: 'error', body: JSON.stringify({event, source}),
+  };
+  const result = await fetch('/__sf/analytics', init);
+  // Only a missing/nonfunctional static route permits the alternate collector.
+  // A challenge, network failure, rate limit or security denial never does.
+  if (result.redirected || result.headers.get('cf-mitigated')) return;
+  const absent = result.status === 404 || result.status === 405 ||
+    (result.status === 200 && /^text\/html(?:\s*;|$)/i.test(result.headers.get('content-type') || ''));
+  if (absent && !optedOut()) {
+    await fetch(getApiUrl('/api/analytics/event'), init);
+  }
+}
 export function track(event: AnalyticsEvent): void {
   try {
     const bucket = analyticsSource();
@@ -34,10 +52,6 @@ export function track(event: AnalyticsEvent): void {
       if (seen.has(event)) return;
       seen.add(event);
     }
-    void fetch('/__sf/analytics', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true,
-      body: JSON.stringify({event, source: bucket}),
-    }).catch(() => {});
+    void sendEvent(event, bucket).catch(() => {});
   } catch {}
 }

@@ -1,7 +1,7 @@
 /**
  * Centralized API configuration for connecting UI to the FastAPI backend.
  */
-const rawBaseUrl = (import.meta.env.VITE_API_URL as string) || '';
+const rawBaseUrl = (import.meta.env?.VITE_API_URL as string) || '';
 export const API_BASE_URL = rawBaseUrl.replace(/\/+$/, '');
 
 /**
