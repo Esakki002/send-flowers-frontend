@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+  <symbol id="birthday" viewBox="0 0 24 24"><path d="M4 14h16v6H4zm0 3c2 2 3-1 5 0s3 1 5 0 3 2 6 0M6 14v-3h12v3M12 11V7m0-1c-2-1.4-.7-3.1 0-4 .7.9 2 2.6 0 4z"/></symbol>
+  <symbol id="anniversary" viewBox="0 0 24 24"><circle cx="9" cy="13" r="6"/><circle cx="15" cy="13" r="6"/><path d="M12 3v2m-4-1 1 1m7-1-1 1"/></symbol>
+  <symbol id="apology" viewBox="0 0 24 24"><path d="M12 20S3 14.7 3 8.7a4.7 4.7 0 0 1 9-1.9 4.7 4.7 0 0 1 9 1.9C21 14.7 12 20 12 20Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="valentine" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6m-16 10 5-5m11 5-5-5"/><path d="M12 9.5 10.2 8a1.3 1.3 0 0 1 1.8-1.8 1.3 1.3 0 0 1 1.8 1.8Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="christmas" viewBox="0 0 24 24"><path d="m12 3 5 6h-3l5 6h-4l6 5H3l6-5H5l5-6H7zM12 20v2"/><path d="M12 1v2"/></symbol>
+  <symbol id="longDistance" viewBox="0 0 24 24"><path d="M21 13.5A9 9 0 1 1 10.5 3a7 7 0 0 0 10.5 10.5Z"/><path d="M17 3v5m-2.5-2.5h5"/></symbol>
+  <symbol id="justBecause" viewBox="0 0 24 24"><path d="M12 10c-3.6-2.1-5.6-5.7-2.8-7.4 1.5-.9 3.1.3 3.5 1.8 1.9-1 4.3.3 4.3 2.4 0 2.6-2.5 4.4-5 4.4-3.2 0-5.5-2.1-5.5-4.4 0-1.1.4-2.1 1.1-2.8M12 11v10m0-3c-3.6 0-5.6-1.5-6-4.8 3.6.1 6 1.7 6 4.8Zm0-3c3.2 0 5.3-1.5 6-4.5-3.3 0-5.5 1.4-6 4.5Z"/></symbol>
+  <symbol id="gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8c-3.6 0-6-1.5-6-3.4C6 2.7 8.9 2 10.5 4L12 8Zm0 0c3.6 0 6-1.5 6-3.4 0-1.9-2.9-2.6-4.5-.6L12 8Z"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="11" rx="2"/><path d="M8 10.5V6a4 4 0 0 1 8 0v4.5M12 15v2.5"/></symbol>
+  <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-11 5 2 2 4-4"/></symbol>
+  <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 18 5-5 3.5 3 3.5-5 5 6.5"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.3 15.3 5 5"/></symbol>
+  <symbol id="mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+  <symbol id="qr" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h3v3h-3zm4 4h3v3h-3zm-4 3v-3m7-4v3"/></symbol>
+  <symbol id="link" viewBox="0 0 24 24"><path d="m10 14 4-4m-6.2 6.2-1 .9a4 4 0 0 1-5.6-5.6l4.3-4.3a4 4 0 0 1 5.7 0m1.6 1 1-.9a4 4 0 0 1 5.6 5.6l-4.3 4.3a4 4 0 0 1-5.7 0" transform="translate(1 -0.5)"/></symbol>
+  <symbol id="history" viewBox="0 0 24 24"><path d="M4 6.5A9 9 0 1 1 3 15m1-8.5V2m0 4.5h4.5M12 7v5l3 2"/></symbol>
+  <symbol id="snow" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-.4-.6-4M20 14l-4 .4.6 4M4 14l4 .4-.6 4M20 10l-4-.4.6-4"/></symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path d="M12 2c.7 6 3.3 8.6 10 10-6.7 1.4-9.3 4-10 10-.7-6-3.3-8.6-10-10C8.7 10.6 11.3 8 12 2Z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="2.3"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7Z"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4.5 12h14m-5-5 5 5-5 5"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10" stroke-width="2"/></symbol>
+  <symbol id="message" viewBox="0 0 24 24"><path d="M4 4.5h16v13H10l-5 3v-3H4zM8 9h8m-8 4h5"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+</svg>

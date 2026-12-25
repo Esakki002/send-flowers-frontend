@@ -1,4 +1,5 @@
 import React, {useState} from 'react';
+import BrandIcon from '../icons/BrandIcon';
 import { useTranslation } from 'react-i18next';
 import RoseViewer from './RoseViewer';
 import HeartIcon from '../icons/HeartIcon';
@@ -15,8 +16,8 @@ export interface SharedRoseCard {
 }
 
 const FestiveDecor = () => <div aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none">
-  {[['7%','12%'],['24%','6%'],['79%','9%'],['93%','22%'],['85%','72%'],['12%','82%'],['62%','91%'],['43%','13%']].map(([left,top],i)=>
-    <span key={i} className="absolute text-[#ffe1a3]/40 text-3xl" style={{left,top}}>{i % 2 ? '❄' : '✦'}</span>
+  {[['8%','12%'],['85%','16%'],['80%','83%'],['12%','87%']].map(([left,top],i)=>
+    <span key={i} className="absolute text-[#ffe1a3]/35" style={{left,top}}><BrandIcon name={i % 2 ? "snow" : "spark"} className="h-6 w-6"/></span>
   )}
 </div>;
 
@@ -33,8 +34,8 @@ const RoseCardView: React.FC<{ card: SharedRoseCard; sample?: boolean }> = ({ ca
     return <main className="relative min-h-dvh flex items-center justify-center overflow-hidden text-white px-4 py-10" style={{background:theme.surface}} lang={card.language} data-gift-background={background}>
       {background === 'christmas' && <FestiveDecor/>}
       <div className="absolute inset-0 pointer-events-none" style={glow}/>
-      <section className="relative w-full max-w-lg rounded-3xl border border-white/20 p-6 sm:p-10 text-center space-y-5 shadow-2xl" style={{background:theme.panel}}>
-        <div aria-hidden="true" className="mx-auto text-7xl motion-safe:animate-bounce">🎁</div>
+      <section className="relative w-full max-w-lg rounded-2xl border border-white/15 p-7 sm:p-10 text-center space-y-5" style={{background:theme.panel}}>
+        <div aria-hidden="true" className="gift-seal" style={{color:theme.accent}}><BrandIcon name="gift"/></div>
         <h1 className="text-3xl sm:text-4xl font-serif" style={{color:theme.accent}}>{copy.revealTitle}</h1>
         <p className="text-[#fceef2]">{copy.revealBody}</p>
         <button type="button" onClick={()=>setRevealed(true)} className="w-full rounded-2xl bg-[#be123c] hover:bg-[#9f1239] text-white font-semibold px-5 py-4 shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">{copy.reveal}</button>

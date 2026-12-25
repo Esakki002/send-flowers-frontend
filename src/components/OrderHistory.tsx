@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import BrandIcon from '../icons/BrandIcon';
 import { useTranslation } from 'react-i18next';
 import * as QRCode from 'qrcode';
 import { getDeviceId } from '../utils/device';
@@ -164,7 +165,7 @@ const OrderHistory: React.FC = () => {
               onClick={() => setShowEmailLookup(!showEmailLookup)}
               className="px-3 py-2 text-xs font-semibold rounded-md border border-[var(--secondary)]/30 hover:bg-[var(--soft-pink)] text-[var(--primary)] transition"
             >
-              {showEmailLookup ? 'Hide Email Lookup' : '🔍 Find by Email'}
+              <span className="inline-flex items-center gap-1.5"><BrandIcon name="search" className="h-4 w-4"/>{showEmailLookup ? 'Hide Email Lookup' : 'Find by Email'}</span>
             </button>
             <button
               type="button"
@@ -223,13 +224,13 @@ const OrderHistory: React.FC = () => {
                     ✓ {order.status === 'REDEEMED' || order.amount === 0 ? t('coupon.historyFree') : `Paid ₹${order.amount ?? 99}`}
                   </span>
                   <span className="text-[0.7rem] uppercase tracking-wider text-[var(--muted)]">
-                    {order.delivery === 'email' ? '✉️ Email' : order.delivery === 'qr' ? '📱 QR Code' : '🔗 Link'}
+                    <span className="inline-flex items-center gap-1"><BrandIcon name={order.delivery === 'email' ? 'mail' : order.delivery === 'qr' ? 'qr' : 'link'} className="h-4 w-4"/>{order.delivery === 'email' ? 'Email' : order.delivery === 'qr' ? 'QR Code' : 'Link'}</span>
                   </span>
                 </div>
 
                 {order.locked ? (
                   <div className="rounded-xl border border-[var(--secondary)]/20 p-3 my-3">
-                    <p className="text-sm font-semibold text-[var(--primary)]">🔒 {tamil ? 'திட்டமிட்ட பரிசு' : 'Scheduled gift'}</p>
+                    <p className="flex items-center gap-2 text-sm font-semibold text-[var(--primary)]"><BrandIcon name="lock" className="h-4 w-4"/>{tamil ? 'திட்டமிட்ட பரிசு' : 'Scheduled gift'}</p>
                     <p className="text-xs text-[var(--muted)] mt-1">{tamil ? 'திறக்கும் நேரம்: ' : 'Opens: '}{formatDate(order.unlockAt)}</p>
                   </div>
                 ) : (<>

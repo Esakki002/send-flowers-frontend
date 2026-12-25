@@ -1,0 +1,30 @@
+/* Gift controls use the established SendFlowers palette, with quiet borders and consistent line icons. */
+.gift-section {border:1px solid color-mix(in srgb,var(--secondary) 19%,transparent);border-radius:12px;padding:14px; background:color-mix(in srgb,var(--background) 60%,transparent);}
+.gift-chip,.gift-quiet-button {border:1px solid color-mix(in srgb,var(--secondary) 23%,transparent);color:var(--primary);background:color-mix(in srgb,var(--background) 74%,transparent);border-radius:8px;font-size:.75rem;font-weight:600;transition:background-color .15s,border-color .15s;display:inline-flex;gap:7px;align-items:center;justify-content:center;}
+.gift-chip {min-height:40px;padding:8px 10px;line-height:1.35;}
+.gift-chip:hover,.gift-quiet-button:hover {border-color:var(--secondary);}
+.gift-chip-active {border-color:var(--secondary);background:color-mix(in srgb,var(--secondary) 10%,var(--background));}
+.gift-chip:focus-visible,.gift-quiet-button:focus-visible,.occasion-link-card:focus-visible {outline:2px solid var(--secondary);outline-offset:2px;}
+.gift-suggestion {border-left:2px solid var(--secondary);padding:12px 12px;background:color-mix(in srgb,var(--background) 78%,transparent);border-radius:0 8px 8px 0;}
+.gift-quiet-button {color:var(--primary);}
+.gift-option {position:relative;min-height:44px;display:flex;align-items:center;gap:8px;border:1px solid color-mix(in srgb,var(--secondary) 19%,transparent);background:color-mix(in srgb,var(--background) 80%,transparent);border-radius:8px;padding:8px 10px;text-align:left;font-size:.75rem;font-weight:600;color:var(--primary);line-height:1.35;transition:border-color .15s,background .15s;}
+.gift-option[aria-pressed=true] {border-color:var(--secondary);background:color-mix(in srgb,var(--secondary) 9%,var(--background));}
+.gift-option:focus-visible {outline:2px solid var(--secondary);outline-offset:2px;}
+.gift-option>svg:last-child {margin-left:auto;color:var(--primary);}
+.gift-tool-row {display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:start;padding:13px 0;border-top:1px solid color-mix(in srgb,var(--secondary) 19%,transparent);}
+.gift-tool-row .gift-row-icon {color:var(--secondary);margin-top:1px;}
+.gift-toggle {margin-top:2px;appearance:none;-webkit-appearance:none;width:36px;height:21px;border:1px solid color-mix(in srgb,var(--muted) 65%,transparent);border-radius:100px;background:color-mix(in srgb,var(--muted) 16%,var(--background));padding:2px;display:inline-flex;flex:none;align-items:center;transition:background .15s,border-color .15s;cursor:pointer;}
+.gift-toggle:before {content:"";width:15px;height:15px;border-radius:50%;background:var(--muted);transform:translateX(0);transition:transform .15s;display:block;}
+.gift-toggle:checked {background:#8b2045;border-color:#8b2045;}
+.gift-toggle:checked:before {background:#fff;transform:translateX(15px);}
+.gift-toggle:focus-visible {outline:2px solid var(--secondary);outline-offset:3px;}
+.gift-toggle:disabled {opacity:.6;cursor:not-allowed;}
+.occasion-link-card {border:1px solid color-mix(in srgb,var(--secondary) 20%,transparent);background:color-mix(in srgb,var(--background) 85%,var(--soft-pink));min-height:66px;transition:border-color .15s,background-color .15s;}
+.occasion-link-card:hover {border-color:var(--secondary);background:color-mix(in srgb,var(--secondary) 6%,var(--background));}
+.occasion-link-icon {width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:var(--secondary);flex:none;background:color-mix(in srgb,var(--secondary) 9%,transparent);}
+.occasion-link-arrow {color:var(--muted);}
+@media(max-width:380px){.occasion-link-card{gap:8px;padding:10px}.occasion-link-icon{width:26px;height:26px}.occasion-link-arrow{display:none}}
+/* A subdued seal replaces bouncing gift emojis on the reveal/countdown. */
+.gift-seal{width:88px;height:88px;margin-inline:auto;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,currentColor 7%,transparent);}
+.gift-seal svg{width:49px;height:49px;stroke-width:1.35;}
+@media(max-width:639px){.occasion-link-grid .occasion-link-card:last-child:nth-child(odd){grid-column:1 / -1;}}

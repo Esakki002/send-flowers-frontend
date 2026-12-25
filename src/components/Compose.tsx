@@ -3,6 +3,7 @@ import React, { useEffect, useState, useRef, ChangeEvent, FormEvent } from 'reac
 import RoseViewer from './RoseViewer';
 import OccasionTemplates from './OccasionTemplates';
 import GiftCustomization, { customizationCopy } from './GiftCustomization';
+import BrandIcon from '../icons/BrandIcon';
 import { GiftOptions, BACKGROUND_PREVIEWS, ROSE_SWATCHES, ROSE_COLOR_FILTERS, unlockDateToIso } from '../utils/giftOptions';
 import WhatsAppShare from './WhatsAppShare';
 import { useTranslation } from 'react-i18next';
@@ -578,7 +579,7 @@ const Compose: React.FC = () => {
   const copyShareUrl = async () => {
     try {
       await navigator.clipboard.writeText(shareUrl);
-      setShareError('Link copied to clipboard! 📋');
+      setShareError('Link copied to clipboard.');
     } catch (error) {
       setShareError(error instanceof Error ? error.message : 'Could not copy the link. Copy it from the field instead.');
     }
@@ -943,7 +944,7 @@ const Compose: React.FC = () => {
               style={{ background: BACKGROUND_PREVIEWS[giftOptions.background] }}
             >
               {giftOptions.background === 'christmas' && <div aria-hidden="true" className="absolute z-10 inset-0 pointer-events-none text-amber-100">
-                <span className="absolute top-4 left-5 text-xl">✦</span><span className="absolute right-5 top-8 text-2xl">❄</span><span className="absolute bottom-8 left-7 text-2xl">❄</span><span className="absolute right-7 bottom-6 text-xl">✦</span>
+                <BrandIcon name="spark" className="absolute top-4 left-5 h-4 w-4 opacity-75"/><BrandIcon name="snow" className="absolute right-5 top-8 h-6 w-6 opacity-65"/><BrandIcon name="snow" className="absolute bottom-8 left-7 h-5 w-5 opacity-60"/><BrandIcon name="spark" className="absolute right-7 bottom-6 h-4 w-4 opacity-75"/>
               </div>}
               {show3DPreview ? (
                 <div className="relative h-full w-full" style={{ filter: ROSE_COLOR_FILTERS[giftOptions.color] }}>
@@ -958,7 +959,7 @@ const Compose: React.FC = () => {
               {giftOptions.surprise && <span>· {giftCopy.surprisePreview}</span>}
               {unlockEnabled && <span>· {giftCopy.lockedPreview}</span>}
             </div>
-            <div className="glass-card w-full max-w-md rounded-xl p-4 text-left">
+            <div className="gift-section w-full max-w-md rounded-xl p-4 text-left">
               <div className="mb-2 flex items-center gap-2">
                 <HeartIcon className="h-6 w-6 shrink-0 text-[var(--secondary)]" />
                 <p className="truncate text-sm text-[var(--muted)]">
@@ -968,7 +969,7 @@ const Compose: React.FC = () => {
               <p className="italic text-[var(--primary)]">
                 {data.senderName || 'You'} sent you a rose
               </p>
-              <hr className="my-3 border-0 border-t-2 border-dotted border-[var(--secondary)] opacity-60" />
+              <hr className="my-3 border-0 border-t border-[var(--secondary)]/20" />
               <p className="whitespace-pre-wrap break-words italic text-[var(--text)]">
                 {data.message || 'Your message will appear here.'}
               </p>
@@ -1148,7 +1149,7 @@ const Compose: React.FC = () => {
                 }}
                 className="text-xs text-[var(--accent)] hover:underline inline-flex items-center gap-1 font-medium"
               >
-                <span>📜 View your sent roses in Order History ↓</span>
+                <BrandIcon name="history" className="h-4 w-4"/><span>View your sent roses in Order History</span>
               </button>
             </div>
           </section>

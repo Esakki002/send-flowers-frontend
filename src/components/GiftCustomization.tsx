@@ -1,17 +1,18 @@
 import React, { useRef, useState } from 'react';
+import BrandIcon from '../icons/BrandIcon';
 import { BACKGROUNDS, BACKGROUND_PREVIEWS, compressMemoryPhoto, GiftOptions, localDateTimeValue, MAX_UNLOCK_MS, ROSE_COLORS, ROSE_SWATCHES } from '../utils/giftOptions';
 import type { GiftLanguage } from '../utils/occasionTemplates';
 
 export const customizationCopy = {
   en: {
-    title: 'Make it yours', description: 'Choose the look and reveal for your rose.',
+    title: 'Make it yours', description: 'Choose a color, background and how your card opens.',
     color: 'Rose color', background: 'Background', surprise: 'Surprise reveal',
     surpriseHelp: 'The recipient taps to reveal your message.',
-    photo: 'Memory photo (optional)', photoHelp: 'JPEG, PNG or WebP, up to 10 MB. Resized on this device; anyone with the gift link can view your photo after the unlock.',
+    photo: 'Memory photo (optional)', photoHelp: 'JPEG, PNG or WebP, up to 10 MB. Anyone with the gift link can view it after unlock.',
     selectPhoto: 'Choose photo', removePhoto: 'Remove photo', photoBusy: 'Preparing photo…',
     invalidPhoto: 'Could not prepare the photo. Try a different JPEG, PNG or WebP image under 10 MB.',
     photoAlt: 'Your selected memory photo',
-    lock: 'Unlock on a special date', lockHelp: 'Choose your local date and time. The card unlocks at the same moment for your recipient. Email delivery, if selected, is sent now, not on the unlock date.',
+    lock: 'Unlock on a special date', lockHelp: 'The gift opens at your chosen local time. If you select email delivery, the link is sent now.',
     lockLabel: 'Unlock date and time (your local time)', invalidUnlock: 'Choose a valid future date and time within the next 365 days.',
     red: 'Red', pink: 'Pink', cream: 'Cream', purple: 'Purple',
     romantic: 'Romantic', midnight: 'Midnight', garden: 'Garden', christmas: 'Christmas',
@@ -80,15 +81,15 @@ const GiftCustomization: React.FC<Props> = ({ value, onChange, language, locked,
   const minDate = localDateTimeValue(new Date(Math.ceil((Date.now() + 1) / 60000) * 60000));
   const maxDate = localDateTimeValue(new Date(Date.now() + MAX_UNLOCK_MS));
   return (
-    <fieldset disabled={disabled} className="min-w-0 rounded-xl border border-[var(--secondary)]/25 bg-[var(--soft-pink)]/25 dark:bg-white/[0.06] p-3.5 space-y-4">
+    <fieldset disabled={disabled} className="gift-section min-w-0 space-y-4">
       <legend className="px-1 text-sm font-semibold text-[var(--primary)]">{copy.title}</legend>
       <p className="text-xs leading-relaxed text-[var(--muted)]">{copy.description}</p>
       <div role="group" aria-label={copy.color} className="space-y-2">
         <p className="text-xs font-semibold text-[var(--primary)]">{copy.color}</p>
         <div className="grid grid-cols-2 gap-2">
           {ROSE_COLORS.map(color => <button type="button" key={color} aria-pressed={value.color === color} onClick={() => patch({ color })}
-            className={`glass-choice min-h-11 rounded-lg flex items-center gap-2 px-2.5 py-2 border text-xs font-semibold text-[var(--primary)] ${value.color === color ? 'glass-choice-selected' : ''}`}>
-            <span aria-hidden="true" className="shrink-0 w-5 h-5 rounded-full border border-black/10" style={{ backgroundColor: ROSE_SWATCHES[color] }} />{copy[color]}
+            className="gift-option">
+            <span aria-hidden="true" className="shrink-0 w-5 h-5 rounded-full border border-black/10" style={{ backgroundColor: ROSE_SWATCHES[color] }} />{copy[color]}{value.color === color && <BrandIcon name="check" className="h-3.5 w-3.5 shrink-0"/>}
           </button>)}
         </div>
       </div>
@@ -96,32 +97,37 @@ const GiftCustomization: React.FC<Props> = ({ value, onChange, language, locked,
         <p className="text-xs font-semibold text-[var(--primary)]">{copy.background}</p>
         <div className="grid grid-cols-2 gap-2">
           {BACKGROUNDS.map(background => <button type="button" key={background} aria-pressed={value.background === background} onClick={() => patch({ background })}
-            className={`glass-choice min-h-11 rounded-lg flex items-center gap-2 px-2.5 py-2 border text-xs font-semibold text-[var(--primary)] ${value.background === background ? 'glass-choice-selected' : ''}`}>
-            <span aria-hidden="true" className="shrink-0 w-5 h-5 rounded-md border border-black/10" style={{ background: BACKGROUND_PREVIEWS[background] }} />{copy[background]}
+            className="gift-option">
+            <span aria-hidden="true" className="shrink-0 w-5 h-5 rounded-md border border-black/10" style={{ background: BACKGROUND_PREVIEWS[background] }} />{copy[background]}{value.background === background && <BrandIcon name="check" className="h-3.5 w-3.5 shrink-0"/>}
           </button>)}
         </div>
       </div>
-      <label className="flex gap-3 items-start rounded-lg border border-[var(--secondary)]/20 bg-[var(--background)]/40 p-3 cursor-pointer">
-        <input type="checkbox" checked={value.surprise} onChange={e => patch({ surprise: e.target.checked })} className="mt-1 shrink-0 h-4 w-4 accent-rose-600" />
+      <label className="gift-tool-row cursor-pointer">
+        <BrandIcon name="gift" className="gift-row-icon h-5 w-5"/>
         <span><span className="block text-sm font-semibold text-[var(--primary)]">{copy.surprise}</span><span className="block text-xs text-[var(--muted)] mt-1 leading-relaxed">{copy.surpriseHelp}</span></span>
+        <input type="checkbox" checked={value.surprise} onChange={e => patch({ surprise: e.target.checked })} className="gift-toggle" />
       </label>
-      <div className="space-y-2">
-        <p className="text-xs font-semibold text-[var(--primary)]">{copy.photo}</p>
-        <p className="text-xs leading-relaxed text-[var(--muted)]">{copy.photoHelp}</p>
-        <div className="flex flex-wrap items-center gap-2">
-          <label className="glass-choice min-h-10 px-3 py-2 flex items-center rounded-lg cursor-pointer focus-within:ring-2 focus-within:ring-[var(--secondary)] text-xs font-semibold text-[var(--primary)]">
-            {copy.selectPhoto}
-            <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" aria-label={copy.selectPhoto} className="sr-only" disabled={disabled || photoBusy} onChange={e => void pick(e.target.files?.[0])} />
-          </label>
-          {value.photoData && <><img src={value.photoData} alt={copy.photoAlt} className="h-14 w-14 object-cover rounded-md" /><button type="button" onClick={remove} className="min-h-10 text-xs font-semibold text-[var(--primary)] underline">{copy.removePhoto}</button></>}
+      <div className="gift-tool-row">
+        <BrandIcon name="photo" className="gift-row-icon h-5 w-5"/>
+        <div className="min-w-0 space-y-2">
+          <p className="text-sm font-semibold text-[var(--primary)]">{copy.photo}</p>
+          <p className="text-xs leading-relaxed text-[var(--muted)]">{copy.photoHelp}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="gift-quiet-button min-h-10 px-3 py-2 cursor-pointer focus-within:ring-2 focus-within:ring-[var(--secondary)]">
+              <BrandIcon name="upload" className="h-4 w-4"/>{copy.selectPhoto}
+              <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" aria-label={copy.selectPhoto} className="sr-only" disabled={disabled || photoBusy} onChange={e => void pick(e.target.files?.[0])} />
+            </label>
+            {value.photoData && <><img src={value.photoData} alt={copy.photoAlt} className="h-12 w-12 object-cover rounded-md" /><button type="button" onClick={remove} className="min-h-10 text-xs font-semibold text-[var(--primary)] underline">{copy.removePhoto}</button></>}
+          </div>
+          {photoBusy && <p role="status" className="text-xs text-[var(--muted)]">{copy.photoBusy}</p>}
+          {error && <p role="alert" className="text-xs text-[var(--primary)]">{copy.invalidPhoto}</p>}
         </div>
-        {photoBusy && <p role="status" className="text-xs text-[var(--muted)]">{copy.photoBusy}</p>}
-        {error && <p role="alert" className="text-xs text-[var(--primary)]">{copy.invalidPhoto}</p>}
       </div>
       <div className="space-y-2">
-        <label className="flex gap-3 items-start rounded-lg border border-[var(--secondary)]/20 bg-[var(--background)]/40 p-3 cursor-pointer">
-          <input type="checkbox" checked={locked} onChange={e => onLockChange(e.target.checked)} className="mt-1 shrink-0 h-4 w-4 accent-rose-600" />
+        <label className="gift-tool-row cursor-pointer">
+          <BrandIcon name="calendar" className="gift-row-icon h-5 w-5"/>
           <span><span className="block text-sm font-semibold text-[var(--primary)]">{copy.lock}</span><span className="block text-xs text-[var(--muted)] mt-1 leading-relaxed">{copy.lockHelp}</span></span>
+          <input type="checkbox" checked={locked} onChange={e => onLockChange(e.target.checked)} className="gift-toggle" />
         </label>
         {locked && <label className="block min-w-0 text-xs font-semibold text-[var(--primary)]">{copy.lockLabel}
           <input type="datetime-local" value={unlockLocal} required min={minDate} max={maxDate} onChange={e => onUnlockChange(e.target.value)} className="glass-control mt-1 w-full min-w-0 max-w-full rounded-md p-2 text-sm text-[var(--text)] focus:ring-[var(--secondary)]" />
