@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { track } from '../utils/analytics';
 import Navbar from '../components/Navbar';
 import Hero from '../components/Hero';
 import HowItWorks from '../components/HowItWorks';
@@ -13,6 +14,7 @@ import Footer from '../components/Footer';
 
 const Home: React.FC = () => {
   const { hash } = useLocation();
+  useEffect(() => { track('visit'); }, []);
   // A direct link from the sample may load before React has rendered the target.
   useEffect(() => {
     if (!hash) return;
