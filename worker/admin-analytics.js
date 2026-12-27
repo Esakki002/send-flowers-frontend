@@ -1,7 +1,7 @@
 import { validateOwnerSession, readOwnerCookie } from './owner-session.js';
 import { ownerLogin } from './owner-login.js';
 const ROOT='/admin/analytics';
-const headers={'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow, nosnippet','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"};
+const headers={'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow, nosnippet','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://sendflowers-backend-prod.onrender.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"};
 const reject=(s,msg)=>new Response(msg,{status:s,headers:{...headers,'Content-Type':'text/plain; charset=utf-8'}});
 const queryData=async(env,days)=>{
   const where="timestamp >= NOW() - INTERVAL '"+days+"' DAY AND blob3 = 'production' AND blob2 != 'internal_test'";
@@ -21,7 +21,7 @@ export async function handleAdmin(request, env, auth=async(req)=>validateOwnerSe
   const url=new URL(request.url);
   if(!['sendflowers.site','www.sendflowers.site'].includes(url.hostname))return reject(404,'Not found');
   const name=url.pathname===ROOT?'':url.pathname.slice(ROOT.length+1);
-  if (['auth/request','auth/verify','auth/logout'].includes(name))return ownerLogin(request,headers);
+  if (['auth/request','auth/verify','auth/session','auth/logout'].includes(name))return ownerLogin(request,headers);
   if(request.method!=='GET')return reject(405,'Method not allowed');
   const authorized=await auth(request,env);
   const assetNames={'app.js':'text/javascript; charset=utf-8','style.css':'text/css; charset=utf-8','login.js':'text/javascript; charset=utf-8'};

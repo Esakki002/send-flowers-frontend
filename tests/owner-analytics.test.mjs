@@ -73,3 +73,9 @@ test('login proxy validates same-origin, never returns a session token to JS, an
  const forged=await ownerLogin(req('verify',{challenge:'a'.repeat(32),code:'12345678'}),{},fetcher);assert.equal(forged.status,503);assert.equal(forged.headers.get('Set-Cookie'),null);
  const logout=await ownerLogin(req('logout',{}),{},fetcher);assert.equal(logout.status,200);assert.match(logout.headers.get('Set-Cookie'),/Max-Age=0/);
 });
+
+test('session exchange rejects a forged token; public data is not unlocked',async()=>{
+ const req=new Request(origin+'/admin/analytics/auth/session',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({token:'fake.invalid.token'})});
+ const res=await ownerLogin(req,{},async()=>{throw Error('No upstream call expected')});
+ assert.equal(res.status,403);assert.equal(res.headers.get('Set-Cookie'),null);
+});
