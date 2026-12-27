@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {isChristmasSeason} from '../src/utils/season.mjs';
 import {slugs, occasions, staticPage, pageBody, occasionPath, createPath, sitemapXml, origin} from '../src/content/occasions.mjs';
 import {occasionPages} from '../build/occasion-pages.mjs';
@@ -44,4 +45,13 @@ test('Vite build emits all ten HTML files, sitemap, CSS, robots; no gift routes 
   assert.ok(files.find(f=>f.fileName==='robots.txt').source.includes('Sitemap: '+origin+'/sitemap.xml'));
   assert.ok(files.find(f=>f.fileName==='occasion.css').source.includes('.occasion-shell'));
   assert.ok(sitemapXml().startsWith('<?xml version="1.0"'));
+});
+
+test('homepage always renders the standard rose hero without seasonal decoration',()=>{
+  const home=readFileSync(new URL('../src/pages/Home.tsx',import.meta.url),'utf8');
+  const hero=readFileSync(new URL('../src/components/Hero.tsx',import.meta.url),'utf8');
+  assert.match(home,/<Hero\s*\/>/);
+  assert.doesNotMatch(home,/ChristmasTheme|HolidaySnow|christmas-active/);
+  assert.doesNotMatch(hero,/christmas-scene|HolidaySnow|christmas-active/);
+  assert.match(hero,/<RoseViewer/);
 });
