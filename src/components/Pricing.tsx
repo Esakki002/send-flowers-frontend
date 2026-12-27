@@ -69,7 +69,7 @@ const Pricing: React.FC = () => {
           </ul>
 
           <a
-            href="#create"
+            data-sf-click="pricing_create" href="#create"
             className="mt-8 flex items-center justify-center gap-2 w-full rounded-xl bg-gradient-to-r from-[#831843] to-[#be123c] dark:from-[#e0597d] dark:to-[#a0325d] py-3.5 text-center text-sm font-semibold text-white shadow-lg shadow-rose-950/20 dark:shadow-rose-950/40 transition-all hover:brightness-110 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0"
           >
             <RoseIcon className="w-4 h-4 text-[#fce7f3]" />

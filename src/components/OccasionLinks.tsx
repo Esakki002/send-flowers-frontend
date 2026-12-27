@@ -16,7 +16,7 @@ export default function OccasionLinks() {
       <div className="occasion-link-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
         {slugs.map(slug => {
           const item = occasions[slug];
-          return <a key={slug} href={occasionPath(slug,lang)} className="occasion-link-card flex min-w-0 items-center gap-3 rounded-xl p-3 sm:p-4">
+          return <a data-sf-click="occasion_link" key={slug} href={occasionPath(slug,lang)} className="occasion-link-card flex min-w-0 items-center gap-3 rounded-xl p-3 sm:p-4">
             <span className="occasion-link-icon"><BrandIcon name={item.icon} className="w-5 h-5"/></span>
             <span className="min-w-0 flex-1 font-medium text-sm text-[var(--primary)] break-words">{item[lang].name}</span><BrandIcon name="arrow" className="occasion-link-arrow h-4 w-4 shrink-0"/>
           </a>;

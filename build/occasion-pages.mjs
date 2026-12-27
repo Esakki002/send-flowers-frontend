@@ -14,7 +14,7 @@ export function occasionPages() {
       }
       this.emitFile({type:'asset', fileName:'occasion.css', source:readFileSync(new URL('../src/styles/occasion.css', import.meta.url),'utf8')});
       this.emitFile({type:'asset', fileName:'sitemap.xml', source:sitemapXml()});
-      this.emitFile({type:'asset', fileName:'robots.txt', source:`User-agent: *\nDisallow: /api/\nDisallow: /__sf/\nSitemap: ${origin}/sitemap.xml\n`});
+      this.emitFile({type:'asset', fileName:'robots.txt', source:`User-agent: *\nDisallow: /api/\nDisallow: /__sf/\nDisallow: /admin/\nDisallow: /__sf-admin/\nSitemap: ${origin}/sitemap.xml\n`});
     },
   };
 }

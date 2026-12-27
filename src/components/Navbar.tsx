@@ -55,19 +55,19 @@ const Navbar: React.FC = () => {
 
         {/* Desktop links */}
         <ul className="hidden lg:flex items-center space-x-3 xl:space-x-6 text-[var(--text)] text-sm font-medium">
-          <li><a href="#how-it-works" className="hover:text-[var(--secondary)] transition-colors">{t('navbar.howItWorks')}</a></li>
-          <li><a href="#demo" className="hover:text-[var(--secondary)] transition-colors">{t('navbar.demo')}</a></li>
-          <li><a href="#features" className="hover:text-[var(--secondary)] transition-colors">{t('navbar.features')}</a></li>
-          <li><a href="#pricing" className="hover:text-[var(--secondary)] transition-colors">{t('navbar.pricing')}</a></li>
+          <li><a data-sf-click="nav_how" href="#how-it-works" className="hover:text-[var(--secondary)] transition-colors">{t('navbar.howItWorks')}</a></li>
+          <li><a data-sf-click="nav_demo" href="#demo" className="hover:text-[var(--secondary)] transition-colors">{t('navbar.demo')}</a></li>
+          <li><a data-sf-click="nav_features" href="#features" className="hover:text-[var(--secondary)] transition-colors">{t('navbar.features')}</a></li>
+          <li><a data-sf-click="nav_pricing" href="#pricing" className="hover:text-[var(--secondary)] transition-colors">{t('navbar.pricing')}</a></li>
           {hasOrders && (
             <li><a href="#history" className="hover:text-[var(--secondary)] font-semibold text-[var(--primary)] transition-colors">Orders</a></li>
           )}
-          <li><a href="#faq" className="hover:text-[var(--secondary)] transition-colors">{t('navbar.faq')}</a></li>
+          <li><a data-sf-click="nav_faq" href="#faq" className="hover:text-[var(--secondary)] transition-colors">{t('navbar.faq')}</a></li>
         </ul>
 
         {/* Actions */}
         <div className="flex items-center gap-1 sm:gap-3 shrink-0">
-          <a href="#demo" className="lg:hidden inline-flex items-center justify-center h-8 px-1.5 text-xs font-semibold text-[var(--primary)] hover:text-[var(--secondary)]">
+          <a data-sf-click="nav_demo" href="#demo" className="lg:hidden inline-flex items-center justify-center h-8 px-1.5 text-xs font-semibold text-[var(--primary)] hover:text-[var(--secondary)]">
             {t('navbar.demo')}
           </a>
           {hasOrders && (

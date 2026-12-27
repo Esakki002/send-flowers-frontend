@@ -844,7 +844,7 @@ const Compose: React.FC = () => {
                     className="glass-control min-w-0 flex-1 rounded-md p-2.5 text-sm text-[var(--text)]"
                     aria-describedby={couponError ? 'coupon-error' : undefined}
                   />
-                  <button type="button" onClick={freeRose ? removeCoupon : applyCoupon} disabled={isApplyingCoupon || isProcessing || !couponCode.trim()} className="rounded-lg border border-[var(--secondary)]/35 px-3 text-sm font-semibold text-[var(--primary)] hover:bg-[var(--soft-pink)] disabled:opacity-50">
+                  <button type="button" data-sf-click="compose_coupon" onClick={freeRose ? removeCoupon : applyCoupon} disabled={isApplyingCoupon || isProcessing || !couponCode.trim()} className="rounded-lg border border-[var(--secondary)]/35 px-3 text-sm font-semibold text-[var(--primary)] hover:bg-[var(--soft-pink)] disabled:opacity-50">
                     {isApplyingCoupon ? t('coupon.applying') : freeRose ? t('coupon.remove') : t('coupon.apply')}
                   </button>
                 </div>
@@ -912,7 +912,7 @@ const Compose: React.FC = () => {
               ) : null}
               {/* Send button */}
               <button
-                type="submit"
+                data-sf-click="compose_submit" type="submit"
                 disabled={isProcessing || isApplyingCoupon || photoBusy || !!pendingPayment || checkoutUnconfirmed}
                 className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#831843] to-[#be123c] dark:from-[#e0597d] dark:to-[#a0325d] hover:brightness-110 text-white disabled:opacity-50 disabled:cursor-not-allowed transition font-semibold shadow-lg shadow-rose-950/20 dark:shadow-rose-950/40"
               >

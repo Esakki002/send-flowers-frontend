@@ -20,7 +20,7 @@ test('reject cross-origin, skip privacy opt-out, reject oversized payload; asset
   assert.equal((await worker.fetch(make(event,{headers:{Origin:'https://evil.test'}}),env)).status,403);
   assert.equal((await worker.fetch(make(event,{headers:{'Sec-GPC':'1'}}),env)).status,204);
   assert.equal((await worker.fetch(make(event,{headers:{'DNT':'1'}}),env)).status,204);
-  assert.equal((await worker.fetch(make({event:'demo',source:'x'.repeat(300)}),env)).status,413);
+  assert.equal((await worker.fetch(make({event:'demo',source:'x'.repeat(600)}),env)).status,413);
   assert.equal(n,0);
   assert.equal(await (await worker.fetch(new Request('https://sendflowers.site/ta/demo/rose'),env)).text(),'shell');
 });

@@ -26,11 +26,11 @@ const Hero: React.FC = () => {
           </p>
 
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-4 pt-2">
-            <a href="#create" className="hero-primary-cta py-3 px-7 rounded-xl font-medium gap-2 shadow-lg">
+            <a data-sf-click="hero_create" href="#create" className="hero-primary-cta py-3 px-7 rounded-xl font-medium gap-2 shadow-lg">
               <RoseIcon className="w-4 h-4 text-[#fce7f3]" />
               <span>{t('hero.ctaSend')} • ₹99</span>
             </a>
-            <a onClick={() => track('demo')} href={i18n.language === "ta" ? "/ta/demo/rose" : "/demo/rose"} className="hero-secondary-cta py-3 px-6 rounded-xl font-medium">
+            <a data-sf-click="hero_sample" onClick={() => track('demo')} href={i18n.language === "ta" ? "/ta/demo/rose" : "/demo/rose"} className="hero-secondary-cta py-3 px-6 rounded-xl font-medium">
               {t('hero.ctaSample')}
             </a>
           </div>
