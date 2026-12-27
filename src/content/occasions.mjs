@@ -108,8 +108,8 @@ export function pageBody(slug, lang) {
             <h1>${esc(c.title)}</h1>
             <p>${esc(c.intro)}</p>
             <div class="occasion-actions">
-              <a class="occasion-primary" href="${create}">${tamil ? 'ரோஜாவை உருவாக்குங்கள்' : 'Create your rose'} · ₹99</a>
-              <a class="occasion-secondary" href="${demoPath(lang)}">${tamil ? 'மாதிரியைப் பாருங்கள்' : 'See a sample'}</a>
+              <a data-sf-click="occasion_create" class="occasion-primary" href="${create}">${tamil ? 'ரோஜாவை உருவாக்குங்கள்' : 'Create your rose'} · ₹99</a>
+              <a data-sf-click="occasion_sample" class="occasion-secondary" href="${demoPath(lang)}">${tamil ? 'மாதிரியைப் பாருங்கள்' : 'See a sample'}</a>
             </div>
             <small>${tamil ? 'செயலியோ உள்நுழைவோ தேவையில்லை. டிஜிட்டல் பரிசு இணைப்பு.' : 'No app or login required. A digital gift link.'}</small>
           </div>
@@ -122,14 +122,14 @@ export function pageBody(slug, lang) {
         <section class="occasion-example">
           <p class="occasion-eyebrow">${tamil ? 'செய்திக்கான ஓர் உதாரணம்' : 'A message idea'}</p>
           <blockquote>“${esc(c.example)}”</blockquote>
-          <a class="occasion-primary" href="${create}">${tamil ? 'உங்கள் சொந்த செய்தியை எழுதுங்கள்' : 'Write your own message'} →</a>
+          <a data-sf-click="occasion_create" class="occasion-primary" href="${create}">${tamil ? 'உங்கள் சொந்த செய்தியை எழுதுங்கள்' : 'Write your own message'} →</a>
         </section>
         <section class="occasion-related">
           <h2>${tamil ? 'மற்ற சிறப்பு தருணங்கள்' : 'More moments worth celebrating'}</h2>
           <ul>${slugs.filter(s=>s!==slug).map(s=>`<li><a href="${occasionPath(s,lang)}">${lineIcon(occasions[s].icon)} ${esc(occasions[s][lang].name)} ${lineIcon("arrow")}</a></li>`).join('')}</ul>
         </section>
       </main>
-      <footer class="occasion-footer"><a href="${homePath(lang)}">SendFlowers</a><p>${tamil ? 'டிஜிட்டல் ரோஜா · அன்பால் உருவாக்கப்பட்டது' : 'A digital rose, made with love.'}</p><p class="occasion-credit">3D Rose: <a href="https://sketchfab.com/3d-models/red-rose-ninja-d85844b324954542863cf098d5701f3f">Red Rose ninja</a> by <a href="https://sketchfab.com/freefireninjagamer">NINJA 55</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p></footer>
+      <footer class="occasion-footer"><a href="${homePath(lang)}">SendFlowers</a><p>${tamil ? 'டிஜிட்டல் ரோஜா · அன்பால் உருவாக்கப்பட்டது' : 'A digital rose, made with love.'}</p><p class="occasion-credit"><a href="/analytics-privacy.html">Analytics privacy</a> · <button type="button" data-sf-privacy-toggle>Opt out of analytics</button></p><p class="occasion-credit">3D Rose: <a href="https://sketchfab.com/3d-models/red-rose-ninja-d85844b324954542863cf098d5701f3f">Red Rose ninja</a> by <a href="https://sketchfab.com/freefireninjagamer">NINJA 55</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p></footer>
     </div>`;
 }
 
@@ -144,7 +144,7 @@ export function staticPage(slug, lang) {
 <link rel="alternate" hreflang="en" href="${origin+occasionPath(slug,'en')}"><link rel="alternate" hreflang="ta" href="${origin+occasionPath(slug,'ta')}"><link rel="alternate" hreflang="x-default" href="${origin+occasionPath(slug,'en')}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="SendFlowers"><meta property="og:title" content="${name}"><meta property="og:description" content="${description}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${origin}/media/sendflowers-social-preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${name}"><meta name="twitter:description" content="${description}"><meta name="twitter:image" content="${origin}/media/sendflowers-social-preview.jpg">
 <meta name="theme-color" content="#f7efea"><link rel="icon" href="/favicon.svg?v=navbar-rose" type="image/svg+xml"><link rel="stylesheet" href="/occasion.css">
-</head><body style="margin:0">${pageBody(slug,lang)}</body></html>`;
+<script defer src="/sf-engagement.js"></script></head><body style="margin:0">${pageBody(slug,lang)}</body></html>`;
 }
 
 export function sitemapXml() {

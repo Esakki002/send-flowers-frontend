@@ -51,7 +51,7 @@ const FAQ: React.FC = () => {
                     : 'border-[var(--secondary)]/20 dark:border-rose-400/20 bg-[#FFFDFC]/80 dark:bg-white/[0.06] hover:bg-[#FFFDFC] dark:hover:bg-white/[0.12] hover:border-[var(--secondary)]/35 dark:hover:border-rose-400/35'
                 }`}
               >
-                <button
+                <button data-sf-click="faq_toggle"
                   type="button"
                   onClick={() => setOpen(isOpen ? null : i)}
                   className="w-full text-left px-5 py-4 flex justify-between items-center font-medium text-[var(--primary)] gap-4"

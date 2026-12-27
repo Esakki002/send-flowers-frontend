@@ -5,13 +5,14 @@ type AnalyticsEvent = 'visit' | 'demo' | 'checkout' | 'paid_observed' | 'free_ob
 const sourceAliases: Record<string, string> = {
   instagram: 'instagram', ig: 'instagram', reddit: 'reddit', linkedin: 'linkedin',
   facebook: 'facebook', fb: 'facebook', google: 'google', whatsapp: 'whatsapp',
-  youtube: 'youtube', x: 'x', twitter: 'x',
+  youtube: 'youtube', pinterest: 'pinterest', pin: 'pinterest', internal_test: 'internal_test', x: 'x', twitter: 'x',
 };
 const seen = new Set<AnalyticsEvent>();
 let source: string | undefined;
 function optedOut(): boolean {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') return true;
   const preferences = navigator as Navigator & {globalPrivacyControl?: boolean; msDoNotTrack?: string};
+  try { if (window.localStorage?.getItem('sf_analytics_off') === '1') return true; } catch {}
   return preferences.globalPrivacyControl === true || navigator.doNotTrack === '1' ||
     navigator.doNotTrack === 'yes' || preferences.msDoNotTrack === '1';
 }

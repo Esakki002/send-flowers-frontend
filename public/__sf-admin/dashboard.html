@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,nosnippet"><title>SendFlowers • Owner analytics</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/admin/analytics/style.css"><script defer src="/admin/analytics/app.js"></script></head>
+<body>
+<header><div class="brand"><img src="/favicon.svg" alt=""><div><strong>SendFlowers</strong><small>Owner analytics</small></div></div><a href="/cdn-cgi/access/logout">Sign out</a></header>
+<main><div class="top"><div><p class="eyebrow">PRIVATE BUSINESS DASHBOARD</p><h1>How your site is performing</h1><p class="muted">Anonymous engagement, traffic and purchase signals.</p></div><div class="controls"><label for="range">Period</label><select id="range"><option value="1">Last 24 hours</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option></select><button id="refresh">Refresh</button></div></div>
+<div id="status" role="status">Loading analytics…</div>
+<section id="dashboard" hidden>
+<div id="kpis" class="kpis"></div>
+<section class="panel"><h2>Traffic over time <span class="muted">(UTC)</span></h2><div id="trend"></div></section>
+<div class="split"><section class="panel"><h2>Traffic sources</h2><div id="sources"></div></section><section class="panel"><h2>Conversion signals</h2><div id="funnel"></div><p class="muted">Observed events, not a session-linked funnel or verified revenue. Free coupons aren't paid sales.</p></section></div>
+<div class="split"><section class="panel"><h2>Pages &amp; devices</h2><div id="pages"></div><div id="devices"></div></section><section class="panel"><h2>Scroll depth</h2><div id="scroll"></div><p class="muted">Count of page views that reached each threshold, not unique people.</p></section></div>
+<div class="split"><section class="panel"><h2>Where people spend time</h2><div id="sections"></div><p class="muted">Estimated active foreground time; idle or hidden tabs are excluded.</p></section><section class="panel"><h2>Most-clicked elements</h2><div id="clicks"></div><p class="muted">Only predefined buttons and links, never typed values.</p></section></div>
+<section class="panel"><div class="panel-head"><div><h2>Click heatmap</h2><p class="muted">Approximate section-relative clicks (5 × 5). No session recordings.</p></div><label>Section <select id="heat-select"></select></label></div><div class="heat-wrap"><div id="heat" class="heat"></div><p id="heat-label" class="muted"></p></div></section>
+<p class="footnote">Data may lag or be sampled. Browser opt-outs, ad blockers, bots, and unsupported devices affect estimates. Historical interaction metrics are unavailable before tracking was added. No visitor identifiers, private gifts, recipient details, or payment information are collected here. Internal-test traffic is excluded when explicitly tagged.</p>
+</section>
+</main>
+</body></html>

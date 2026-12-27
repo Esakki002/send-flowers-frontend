@@ -60,7 +60,7 @@ const RoseCardView: React.FC<{ card: SharedRoseCard; sample?: boolean }> = ({ ca
             {sample && (
               <div className="flex items-center justify-between gap-3 border-b border-white/15 pb-3">
                 <span className="inline-flex rounded-full bg-rose-300/15 px-3 py-1 text-xs font-semibold text-rose-100">{t('sample.badge', { lng: card.language })}</span>
-                <a href={homeUrl} className="text-xs underline underline-offset-4" style={{color:theme.accent}}>{t('sample.back', { lng: card.language })}</a>
+                <a data-sf-click={sample ? "sample_back" : undefined} href={homeUrl} className="text-xs underline underline-offset-4" style={{color:theme.accent}}>{t('sample.back', { lng: card.language })}</a>
               </div>
             )}
             <div className="flex items-center gap-2">
@@ -85,7 +85,7 @@ const RoseCardView: React.FC<{ card: SharedRoseCard; sample?: boolean }> = ({ ca
             {card.audioData && <div id="voice-message-container" className="pt-2 border-t border-white/15"><VoicePlayer audioSrc={card.audioData}/></div>}
             <div className="pt-3 border-t border-white/15 space-y-2">
               <p className="text-sm text-[#fceef2]">{sample ? t('sample.description', {lng:card.language}) : copy.sendBackHint}</p>
-              <a href={sample ? `${homeUrl}#create` : `${homeUrl}?returnGift=1#create`} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#be123c] hover:bg-[#9f1239] px-4 py-3 text-sm font-semibold text-white shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+              <a data-sf-click={sample ? "sample_create" : undefined} href={sample ? `${homeUrl}#create` : `${homeUrl}?returnGift=1#create`} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#be123c] hover:bg-[#9f1239] px-4 py-3 text-sm font-semibold text-white shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
                 <HeartIcon className="h-4 w-4 shrink-0"/>
                 {sample ? `${t('sample.create', {lng:card.language})} • ₹99` : copy.sendBack}
               </a>

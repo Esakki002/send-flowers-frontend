@@ -21,6 +21,7 @@ const Footer: React.FC = () => {
           <span>•</span>
           <a href="#faq" className="hover:text-white transition">FAQ</a>
         </div>
+        <div className="mt-5 text-xs text-[#fce7f3]/70"><a className="underline" href="/analytics-privacy.html">Analytics privacy</a><span> · </span><button type="button" className="underline" data-sf-privacy-toggle>Opt out of analytics</button></div>
         <p className="text-[11px] mt-6 text-[#fce7f3]/40">
           © {new Date().getFullYear()} SendFlowers. All rights reserved.
         </p>
