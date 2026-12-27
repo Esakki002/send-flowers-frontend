@@ -1,0 +1,2 @@
+// Public verification key only. The signing key stays in Render secrets.
+export const ownerPublicKey = {"kty":"RSA","n":"lCr4SYbCLZRKHfN0RZVMkZTs6eEgWa5eqRRdlsjfaG7mzL30fxwVqvkx5pkMS4Hc-bvdbwBx5e_WFOWvR3Mayfw0yAY57kEY14v4YXeH7CqosZG9MlKHlhAGciy3UNRUX6rfSRr8CpsnxB8A3ViZ69GXw5VzdSGFNR3BSNOYH_NhG9SkwKWlwCWzkC-_3m7SAAjiutgZVcraEphzl37UkrNpJPkl5rURe9miS_Bl-zwAD2flta1hCOwCG3twDr8Gr6cqJJcBK1KeoluZZ3Zc5TI5gmJm8kW-XVj55DZPgO1FC_3PpxTrVea_cdZBxV3L79n6RSMMC0oaUUAaBPQOYQ","e":"AQAB"};

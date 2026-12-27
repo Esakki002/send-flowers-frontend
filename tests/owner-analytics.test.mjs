@@ -22,7 +22,7 @@ test('dashboard and SQL are fail-closed, owner-only, production-only and no-stor
  let calls=0;
  const env={...envBase,ANALYTICS_SQL:{query:async({query})=>{calls++;assert.match(query,/blob3 = 'production' AND blob2 != 'internal_test'/);assert.match(query,/INTERVAL '7' DAY/);return {data:[]}}},ASSETS:{fetch:async()=>new Response('dashboard')}};
  const req=path=>new Request(origin+path);
- assert.equal((await worker.fetch(req('/admin/analytics'),{})).status,503);
+ assert.equal((await worker.fetch(req('/admin/analytics'),{ASSETS:env.ASSETS})).status,200);
  assert.equal((await worker.fetch(req('/admin/analytics/data'),env)).status,403);
  assert.equal((await worker.fetch(req('/__sf-admin/dashboard.html'),env)).status,404);
  assert.equal((await worker.fetch(new Request('https://preview.workers.dev/admin/analytics/data'),env)).status,404);
@@ -46,4 +46,30 @@ test('only verified Cloudflare Access assertion for owner and intended audience 
  for(const c of [{...claims,email:'intruder@example.test'},{...claims,aud:['different']},{...claims,exp:t-1},{...claims,iss:'https://different.cloudflareaccess.com'}])assert.equal(await verify(await mk(c)),false);
  assert.equal(await verify(await mk(claims,{alg:'none',kid:'test-key'})),false);
  assert.equal(await ownerAuthorized(new Request(origin+'/admin/analytics',{headers:{'Cf-Access-Authenticated-User-Email':envBase.ANALYTICS_OWNER_EMAIL}}),envBase),false);
+});
+
+import {validateOwnerSession,readOwnerCookie,setOwnerCookie} from '../worker/owner-session.js';
+import {ownerLogin} from '../worker/owner-login.js';
+test('backend-signed session requires valid signature and exact scope',async()=>{
+ const keys=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
+ const jwk=await crypto.subtle.exportKey('jwk',keys.publicKey), now=Date.now(),t=Math.floor(now/1000);
+ const claims={iss:'sendflowers-backend-prod',aud:'sendflowers-owner-analytics',sub:'owner',iat:t,exp:t+7200};
+ const mk=async c=>{const b64=x=>Buffer.from(JSON.stringify(x)).toString('base64url');const body=b64({alg:'RS256',typ:'JWT'})+'.'+b64(c);const sig=await crypto.subtle.sign('RSASSA-PKCS1-v1_5',keys.privateKey,new TextEncoder().encode(body));return body+'.'+Buffer.from(sig).toString('base64url')};
+ const token=await mk(claims);
+ assert.equal(await validateOwnerSession(token,now,jwk),true);
+ assert.equal(await validateOwnerSession(token,now+7201*1000,jwk),false);
+ assert.equal(await validateOwnerSession(await mk({...claims,sub:'not-owner'}),now,jwk),false);
+ assert.equal(await validateOwnerSession(token.slice(0,-8)+'tampered',now,jwk),false);
+ const cookie=setOwnerCookie(token);assert.match(cookie,/HttpOnly; SameSite=Strict/);assert.match(cookie,/Secure/);
+ assert.equal(readOwnerCookie(new Request(origin+'/admin/analytics/data',{headers:{Cookie:cookie.split(';')[0]}})),token);
+});
+test('login proxy validates same-origin, never returns a session token to JS, and rejects forged upstream token',async()=>{
+ const req=(path,body,from=origin)=>new Request(origin+'/admin/analytics/auth/'+path,{method:'POST',headers:{Origin:from,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ let calls=0;
+ const fetcher=async(url,options)=>{calls++;assert.match(url,/sendflowers-backend-prod\.onrender\.com\/api\/owner-analytics\/auth\//);return Response.json(url.endsWith('/request')?{challenge:'a'.repeat(32)}:{token:'forged'})};
+ assert.equal((await ownerLogin(req('request',{email:'owner@example.test'},'https://evil.test'),{},fetcher)).status,403);
+ assert.equal(calls,0);
+ const sent=await ownerLogin(req('request',{email:'owner@example.test'}),{},fetcher);assert.equal(sent.status,200);assert.deepEqual(await sent.json(),{challenge:'a'.repeat(32)});
+ const forged=await ownerLogin(req('verify',{challenge:'a'.repeat(32),code:'12345678'}),{},fetcher);assert.equal(forged.status,503);assert.equal(forged.headers.get('Set-Cookie'),null);
+ const logout=await ownerLogin(req('logout',{}),{},fetcher);assert.equal(logout.status,200);assert.match(logout.headers.get('Set-Cookie'),/Max-Age=0/);
 });
