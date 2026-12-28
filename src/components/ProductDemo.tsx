@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { track } from '../utils/analytics';
+import { publicReferralHref, track } from '../utils/analytics';
 import HeartIcon from '../icons/HeartIcon';
 
 const ProductDemo: React.FC = () => {
@@ -40,7 +40,7 @@ const ProductDemo: React.FC = () => {
             <h3 className="text-2xl font-serif font-bold text-[var(--primary)]">{t('demo.tryTitle')}</h3>
             <p className="text-[var(--text)] leading-relaxed">{t('demo.tryDescription')}</p>
             <div className="flex flex-col sm:flex-row lg:flex-col gap-3 pt-1">
-              <a data-sf-click="demo_sample" onClick={() => track('demo')} href={tamil ? '/ta/demo/rose' : '/demo/rose'} className="hero-secondary-cta px-5 py-3 rounded-xl font-semibold text-sm text-center justify-center">{t('hero.ctaSample')}</a>
+              <a data-sf-click="demo_sample" onClick={() => track('demo')} href={publicReferralHref(tamil ? '/ta/demo/rose' : '/demo/rose')} className="hero-secondary-cta px-5 py-3 rounded-xl font-semibold text-sm text-center justify-center">{t('hero.ctaSample')}</a>
               <a data-sf-click="demo_create" href="#create" className="hero-primary-cta px-5 py-3 rounded-xl font-semibold text-sm text-center justify-center">{t('hero.ctaSend')} • ₹99</a>
             </div>
           </div>
