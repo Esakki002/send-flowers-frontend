@@ -28,6 +28,23 @@ export function analyticsSource(): string | undefined {
     return source;
   } catch { return undefined; }
 }
+// Only the public sample round-trip may carry a bounded referral bucket.
+// Keep normal full-page navigation and the #create anchor; never forward raw
+// query parameters, referrers, recipient URLs, or any identifiers.
+const publicReferralPaths = new Set(['/', '/en', '/ta', '/demo/rose', '/en/demo/rose', '/ta/demo/rose']);
+export function publicReferralHref(href: string): string {
+  try {
+    const [path, hash] = href.split('#');
+    const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (!publicReferralPaths.has(currentPath) || !publicReferralPaths.has(path) ||
+        (hash !== undefined && (hash !== 'create' || !['/', '/en', '/ta'].includes(path))) ||
+        href.split('#').length > 2) return href;
+    const bucket = analyticsSource();
+    if (!bucket || bucket === 'unattributed') return href;
+    return `${path}?utm_source=${encodeURIComponent(bucket)}${hash ? `#${hash}` : ''}`;
+  } catch { return href; }
+}
+
 async function sendEvent(event: AnalyticsEvent, source: string): Promise<void> {
   const init: RequestInit = {
     method: 'POST', headers: {'Content-Type': 'application/json'},
