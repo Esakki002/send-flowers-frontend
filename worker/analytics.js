@@ -1,4 +1,5 @@
 import { handleAdmin } from './admin-analytics.js';
+import { servePublicSeo } from './public-seo.js';
 // Aggregate event sink; do not log requests, identifiers, URLs, headers, or payloads.
 const events = new Set(['visit', 'demo', 'checkout', 'paid_observed', 'free_observed']);
 const sources = new Set(['unattributed', 'instagram', 'reddit', 'linkedin', 'facebook', 'google', 'whatsapp', 'youtube', 'pinterest', 'x', 'other', 'internal_test']);
@@ -23,7 +24,10 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/admin/analytics' || url.pathname.startsWith('/admin/analytics/')) return handleAdmin(request, env);
     if (url.pathname.startsWith('/__sf-admin/')) return response(404);
-    if (url.pathname !== '/__sf/analytics') return env.ASSETS.fetch(request);
+    if (url.pathname !== '/__sf/analytics') {
+      const publicResponse = await servePublicSeo(request,env);
+      return publicResponse || env.ASSETS.fetch(request);
+    }
     if (request.method !== 'POST') return response(405);
     if (url.search || request.headers.get('Origin') !== url.origin) return response(403);
     if (request.headers.get('Sec-Fetch-Site') && request.headers.get('Sec-Fetch-Site') !== 'same-origin') return response(403);

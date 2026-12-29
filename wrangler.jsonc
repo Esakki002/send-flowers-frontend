@@ -12,7 +12,7 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/__sf/analytics", "/admin/analytics", "/admin/analytics/*", "/__sf-admin/*"],
+    "run_worker_first": ["/", "/en", "/en/", "/ta", "/ta/", "/demo/rose", "/demo/rose/", "/en/demo/rose", "/en/demo/rose/", "/ta/demo/rose", "/ta/demo/rose/", "/__sf/analytics", "/admin/analytics", "/admin/analytics/*", "/__sf-admin/*"],
     "not_found_handling": "single-page-application"
   }
 }

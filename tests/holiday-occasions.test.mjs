@@ -41,7 +41,7 @@ test('Vite build emits all ten HTML files, sitemap, CSS, robots; no gift routes 
     assert.ok(files.some(f=>f.fileName===path.slice(1)+'index.html'));
     assert.ok(sitemapXml().includes(`<loc>${origin+path}</loc>`));
   }
-  assert.equal((sitemapXml().match(/<loc>/g)||[]).length,12);
+  assert.equal((sitemapXml().match(/<loc>/g)||[]).length,14);
   assert.ok(files.find(f=>f.fileName==='robots.txt').source.includes('Sitemap: '+origin+'/sitemap.xml'));
   assert.ok(files.find(f=>f.fileName==='occasion.css').source.includes('.occasion-shell'));
   assert.ok(sitemapXml().startsWith('<?xml version="1.0"'));
